@@ -36,6 +36,7 @@ assets/zuozuo-avatar.png
 build.py
 docs/DEVELOPMENT.md
 docs/GITHUB_UPLOAD.zh-CN.md
+docs/IOS_DISTRIBUTION.zh-CN.md
 docs/IOS_PREVIEW.md
 docs/images/insights.png
 docs/images/pets.png

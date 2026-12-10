@@ -4,11 +4,13 @@
 
 **这是 iOS 开发分支的源码与测试工程。没有苹果签名时，CI 输出的 `ZuozuoDiary-unsigned.ipa` 不能直接安装到 iPhone，也不是 TestFlight 邀请。安卓正式发行包不受影响。**
 
+已完成 [真实界面与验证](../docs/IOS_PREVIEW.md)：18 项核心、13 项原生集成、4 项 UI 测试通过。本项目计划商店外分发，不上 App Store；目前未发布面向用户的 iOS 安装版本，安装条件见 [分发说明](../docs/IOS_DISTRIBUTION.zh-CN.md)。
+
 ## 没有 Mac 如何继续
 
 项目的 [GitHub Actions](https://github.com/1AliceLiu/zuozuo-diary/actions) 在 macOS 构建环境中运行核心测试、iOS 真机目标的无签名编译、模拟器集成和 UI 测试，结果及截图可从对应运行记录的 `ios-build-and-test-results` 附件获取。GitHub 下载 Actions 附件通常需要登录。附件保留 14 天；需要时可重新运行工作流。
 
-这能验证代码并生成待签名包，不能代替苹果签名。若要给其他 iPhone 用户方便地安装，维护者需要自己的 Apple Developer Program 身份，通过 TestFlight 测试或提交 App Store；应用仍可免费，不代表苹果开发者计划免费。需由账号持有人处理注册、协议、证书和 App Store Connect。不要把 Apple ID 密码、私钥、证书密码、描述文件上传到仓库或 Issue。
+这能验证代码并生成待签名包，不能代替苹果签名。商店外的公开 IPA 需要用户自行签名；如果要由维护者签好、让用户通过手机安装链接安装，需要预登记设备的 Ad Hoc 分发及付费会员，受设备数量、签名有效期等条件限制。需由账号持有人处理注册、协议和证书。不要把 Apple ID 密码、私钥、证书密码、描述文件上传到仓库或 Issue。
 
 只有普通 Apple ID 时，Apple 允许用 Xcode 的 Personal Team 在自己的设备上测试，但有设备/应用数量及短期描述文件限制，需要定期重新部署。这种方式需要可使用的 Mac，不是供所有用户直接下载的公开发行方式。参见 [Apple 账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account)。
 
@@ -65,7 +67,7 @@ CI 不依赖仓库秘密或签名身份，PR 工作流只给予读取仓库权�
 
 Native SwiftUI app for iOS 17+, matching the Android diary's offline pet profiles, six record types, photos, food presets/calories, timelines, monthly/yearly weight charts, period reports, PDF preview/export, ZIP backups and existing reminders. Device authentication is optional.
 
-Run `swift test --package-path ios`, generate the Xcode project with XcodeGen, then select your own signing team in Xcode. GitHub macOS CI verifies the core, unsigned device build and simulator tests without credentials. An **unsigned IPA is not directly installable**. Distribution through TestFlight/App Store requires the owner's Apple developer setup; a free personal team has limited personal-device deployment. Do not publish credentials or private signing material.
+Run `swift test --package-path ios`, generate the Xcode project with XcodeGen, then select your own signing team in Xcode. GitHub macOS CI verifies the core, unsigned device build and simulator tests without credentials. An **unsigned IPA is not directly installable**. The project targets distribution outside the App Store: public IPAs require user signing; phone-based Ad Hoc installation requires paid membership and registered devices. User-facing iOS distribution has not been activated. Do not publish credentials or private signing material.
 
 Android and iOS use the same version-1 JSON/ZIP backup format. Export a full ZIP on Android, transfer it to Files on iPhone, import and inspect the restore preview, then explicitly confirm replacement. Back up existing data first. PDF files cannot restore a diary. Data remains local; the app has no automatic cloud sync. Keep backups private.
 
