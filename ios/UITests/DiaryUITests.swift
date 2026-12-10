@@ -67,7 +67,8 @@ final class DiaryUITests: XCTestCase {
         let form = app.collectionViews.firstMatch
         for _ in 0..<16 {
             if element.exists && element.isHittable { return true }
-            let top = app.navigationBars.lastMatch.frame.maxY + 18
+            let bars = app.navigationBars
+            let top = (bars.count > 0 ? bars.element(boundBy: bars.count - 1).frame.maxY : form.frame.minY) + 18
             let bottom = app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame.minY - 50 : form.frame.maxY - 40
             var down = towardsEnd
             if element.exists { down = element.frame.midY > (top + bottom) / 2 }
