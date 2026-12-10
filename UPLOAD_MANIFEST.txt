@@ -4,6 +4,7 @@ Source upload files (APK assets are published separately in GitHub Releases):
 .gitignore
 CONTRIBUTING.md
 LICENSE.md
+LICENSE.txt
 README.en.md
 README.md
 UPLOAD_MANIFEST.txt
@@ -34,10 +35,14 @@ app/src/main/res/values/styles.xml
 assets/README.md
 assets/zuozuo-avatar.png
 build.py
+docs/APP_FAIR.md
+docs/APP_FAIR.zh-CN.md
+docs/APP_FAIR_STORE.md
 docs/DEVELOPMENT.md
 docs/GITHUB_UPLOAD.zh-CN.md
 docs/IOS_DISTRIBUTION.zh-CN.md
 docs/IOS_PREVIEW.md
+docs/PRIVACY.md
 docs/images/insights.png
 docs/images/pets.png
 docs/images/records.png

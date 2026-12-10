@@ -47,7 +47,7 @@ python tests/report_order_ui.py
 
 ## 许可与协作
 
-源码可按 [LICENSE.md](../LICENSE.md) 进行非商业学习、fork、修改、构建和协作测试，允许保留版权与来源、沿用同一条款公开分享修改后的源码并提交 PR。免费协作测试 APK 须明确标注为非官方版本；商业整合和收费分发仍需另获许可。具体流程见 [贡献指南](../CONTRIBUTING.md)。
+源码采用 [GPL-2.0-or-later](../LICENSE.md)。欢迎学习、fork、修改、构建、协作测试和提交 PR；再分发须履行 GPL 的版权、许可证和对应源码提供要求。官方发行版免费，非官方构建应如实标明修改与来源。具体流程见 [贡献指南](../CONTRIBUTING.md)。
 
 ## English summary
 
@@ -57,4 +57,4 @@ Local builds generate a private `.signing/` identity. Never publish it, and neve
 
 Run device tests only on an isolated emulator. UI scripts use `emulator-5580`, require a local SDK path and sometimes prepared records. The PDF UI check additionally uses PyMuPDF. Showcase records stay in memory and are not part of the production APK. Public screenshots must not contain a personal diary or backup. Physical-device coverage remains limited.
 
-See the root license and [contribution guide](../CONTRIBUTING.md). Non-commercial forks, modified-source sharing under the same terms and PRs are welcome. Free collaboration APKs must be clearly identified as unofficial; commercial integration and paid distribution still require separate permission.
+See the [GPL license notice](../LICENSE.md) and [contribution guide](../CONTRIBUTING.md). Forks, modifications and PRs are welcome. Redistributors must meet the GPL's copyright, license and corresponding-source requirements. Official releases remain free; describe modified builds accurately.

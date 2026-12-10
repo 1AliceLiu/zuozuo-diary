@@ -77,11 +77,11 @@ Android 8.0 及以上 · 无广告 · 无需账号 · 无订阅 · 记录保存�
 - 「未记录」不代表没有发生，投喂量也不等于实际吃下的量。食物热量只根据填写的包装数据计算，不能替代兽医意见。
 - 提醒依赖 Android 通知和后台运行，不能保证在所有机型上准时到达。当前版本仍需更多实体机测试。
 
-## 免费下载、版权与防倒卖
+## 免费下载、版权与开源协作
 
 官方 APK 免费使用，请从 [1AliceLiu 的本项目 Releases](https://github.com/1AliceLiu/zuozuo-diary/releases) 下载，**无需购买安装包、下载链接、激活码或会员**。欢迎分享官方项目链接。
 
-本项目采用自定义的[免费使用与版权说明](LICENSE.md)：APK 免费使用、限制未经授权的转售；**欢迎 fork、修改、公开分享协作分支并提交 PR 共同开发**。请保留版权和原项目来源，并沿用相同条款；非官方测试 APK 必须免费并明确标注来源。作者和贡献者各自保留版权，商业整合或收费分发需另获许可。**这不是 MIT、Apache 或 GPL 等标准开源许可的项目。**
+本分支已改用 **[GPL-2.0-or-later](LICENSE.md)**，完整条文见 [LICENSE.txt](LICENSE.txt)。官方应用继续免费，欢迎 fork、修改和提交 PR。作者和贡献者保留版权；允许符合 GPL 条件的收费再分发，不再附加禁止转售限制。历史 APK 与标签保留原有声明。
 
 来源水印和授权条款无法从技术上杜绝复制、改包或转售。Releases 同时提供 SHA-256 校验文件，帮助你核对下载文件是否与作者发布的一致。
 
@@ -107,3 +107,5 @@ python build.py all
 | `LICENSE.md` | 免费使用和版权边界 |
 
 欢迎 [fork 项目](https://github.com/1AliceLiu/zuozuo-diary/fork) 并提交 PR，参与方式见 [贡献指南](CONTRIBUTING.md)。发现问题或想提建议，请到 [Issues](https://github.com/1AliceLiu/zuozuo-diary/issues) 说明手机型号、Android 版本、应用版本和复现步骤；截图请先遮住私人信息。发布者上传步骤见 [GitHub 上传与发布指南](docs/GITHUB_UPLOAD.zh-CN.md)。
+
+> App Fair 发布准备进行中；尚未在 App Store 上架。申请范围、隐私和迁移状态见 [App Fair 说明](docs/APP_FAIR.zh-CN.md)。
