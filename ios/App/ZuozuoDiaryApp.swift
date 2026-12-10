@@ -16,22 +16,17 @@ struct ZuozuoDiaryApp: App {
         #else
         _store = State(initialValue: DiaryStore())
         #endif
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--lock-on-background") {
+            let testingLock = AppLock(); testingLock.enabled = true; testingLock.unlocked = true
+            _lock = State(initialValue: testingLock)
+        }
+        #endif
     }
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                RootView().environment(store).environment(lock)
-                    .disabled(lock.enabled && !lock.unlocked)
-                if lock.enabled && !lock.unlocked {
-                    Color(.systemBackground).ignoresSafeArea()
-                    VStack(spacing: 18) {
-                        Image(systemName: "lock.shield").font(.system(size: 42)).foregroundStyle(Theme.green)
-                        Text("左左日记已锁定").font(.title2.bold())
-                        Text(lock.message).font(.footnote).foregroundStyle(.secondary)
-                        Button("解锁") { Task { _ = await lock.authenticate() } }.buttonStyle(.borderedProminent).disabled(lock.authenticating)
-                    }.padding().task { _ = await lock.authenticate() }
-                }
-            }
+            RootView().environment(store).environment(lock)
+            .background(WindowPrivacyShield(lock: lock, inactive: phase != .active))
             .tint(Theme.green)
             .environment(\.locale, Locale(identifier: "zh_Hans_CN"))
             .task {
@@ -43,7 +38,7 @@ struct ZuozuoDiaryApp: App {
                 #endif
             }
             .onChange(of: phase) { _, value in
-                if value == .background { lock.lock() }
+                if value != .active { lock.lock() }
                 if value == .active { Task { await store.notifications.synchronize(store.data) } }
             }
             .privacySensitive(lock.enabled)

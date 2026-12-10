@@ -57,24 +57,28 @@ public enum DiaryReports {
         let interval = period(anchor: anchor, monthly: monthly)
         let end = DiaryDate.adding(.day, -1, to: interval.end)
         let through = min(end, DiaryDate.calendar.startOfDay(for: now))
+        let startKey = DiaryDate.day(interval.start), throughKey = DiaryDate.day(through)
         let list = data.entries.filter {
-            let day = DiaryDate.calendar.startOfDay(for: $0.date)
-            return $0.petId == petID && day >= interval.start && day <= through
+            guard $0.petId == petID else { return false }
+            let day = String($0.at.prefix(10))
+            return day >= startKey && day <= throughKey
         }.sorted { $0.at == $1.at ? $0.id > $1.id : $0.at > $1.at }
         return ReportSummary(start: interval.start, end: end, through: through, entries: list)
     }
     public static func weights(data: DiaryData, petID: String, anchor: Date, yearly: Bool) -> [Entry] {
         let interval = DiaryDate.calendar.dateInterval(of: yearly ? .year : .month, for: anchor)!
-        return data.entries.filter { $0.petId == petID && $0.type == "体重" && $0.date >= interval.start && $0.date < interval.end }.sorted { $0.at < $1.at }
+        let start = DiaryDate.day(interval.start), end = DiaryDate.day(interval.end)
+        return data.entries.filter { $0.petId == petID && $0.type == "体重" && String($0.at.prefix(10)) >= start && String($0.at.prefix(10)) < end }.sorted { $0.at < $1.at }
     }
     public static func filter(_ data: DiaryData, petID: String, type: String = "全部", query: String = "", from: Date? = nil, to: Date? = nil) -> [Entry] {
-        data.entries.filter { entry in
-            let day = DiaryDate.calendar.startOfDay(for: entry.date)
+        let start = from.map(DiaryDate.day), end = to.map(DiaryDate.day)
+        return data.entries.filter { entry in
+            guard entry.petId == petID && (type == "全部" || entry.type == type) else { return false }
+            let day = String(entry.at.prefix(10))
+            guard (start == nil || day >= start!) && (end == nil || day <= end!) else { return false }
+            if query.isEmpty { return true }
             let text = ([entry.title, entry.note] + Array(entry.details.values) + entry.foods.map(\.name)).joined(separator: " ")
-            return entry.petId == petID && (type == "全部" || entry.type == type)
-                && (query.isEmpty || text.localizedCaseInsensitiveContains(query))
-                && (from == nil || day >= DiaryDate.calendar.startOfDay(for: from!))
-                && (to == nil || day <= DiaryDate.calendar.startOfDay(for: to!))
+            return text.localizedCaseInsensitiveContains(query)
         }.sorted { $0.at == $1.at ? $0.id > $1.id : $0.at > $1.at }
     }
 }

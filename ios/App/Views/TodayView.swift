@@ -5,6 +5,12 @@ struct TodayView: View {
     @Environment(DiaryStore.self) private var store
     @State private var request: EntryRequest?
     private var today: [Entry] { store.entries.filter { DiaryDate.calendar.isDateInToday($0.date) } }
+    private var offeredText: String {
+        let foods = today.filter { $0.type == "饮食" }.flatMap(\.foods).filter { $0.category != "饮水" }
+        let known = foods.compactMap { try? $0.calories(intake: false) }
+        guard !known.isEmpty else { return "暂无可计算数据" }
+        return Numbers.text(known.reduce(0, +), places: 2) + " kcal" + (known.count < foods.count ? "（部分食物）" : "")
+    }
     var body: some View {
         Group {
             if let error = store.loadError {
@@ -17,7 +23,10 @@ struct TodayView: View {
                             HStack {
                                 Label("已记录投喂", systemImage: "fork.knife").font(.subheadline)
                                 Spacer()
-                                Text("\(today.filter { $0.type == "饮食" }.count) 餐").font(.headline).foregroundStyle(Theme.green)
+                                VStack(alignment: .trailing, spacing: 4) {
+                                    Text(offeredText).font(.subheadline.weight(.medium)).foregroundStyle(Theme.green)
+                                    Text("\(today.filter { $0.type == "饮食" }.count) 餐").font(.caption).foregroundStyle(.secondary)
+                                }
                             }
                         }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 88))], spacing: 12) {

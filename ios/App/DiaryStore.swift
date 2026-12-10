@@ -23,6 +23,8 @@ final class DiaryStore {
         catch { repository = nil; loadError = error.localizedDescription }
     }
     func load() async {
+        guard !busy else { return }
+        busy = true; defer { busy = false }
         guard let repository else { loaded = true; return }
         do { data = try await repository.load(); loadError = nil; selectValidPet() }
         catch { loadError = "读取本地记录失败。原文件已保留，请重试或从完整备份恢复。\n" + error.localizedDescription }
@@ -33,7 +35,7 @@ final class DiaryStore {
     private func selectValidPet() { if !data.pets.contains(where: { $0.id == selectedID }) { select(data.pets.first?.id ?? "") } }
     func mutate(_ change: (inout DiaryData) throws -> Void) async throws {
         guard let repository else { throw DiaryError("本地存储不可用") }
-        try require(loadError == nil && !busy, "请等待当前操作完成，或先恢复本地记录")
+        try require(loaded && loadError == nil && !busy, "请等待本地记录读取或当前操作完成，或先恢复本地记录")
         busy = true; defer { busy = false }
         var fresh = data
         try change(&fresh)
@@ -79,7 +81,7 @@ final class DiaryStore {
     }
     func restore(_ backup: PreparedBackup) async throws {
         guard let repository else { throw DiaryError("本地存储不可用") }
-        try require(!busy, "请等待当前操作完成")
+        try require(loaded && !busy, "请等待本地记录读取或当前操作完成")
         busy = true; defer { busy = false }
         data = try await repository.restore(data: backup.data, stagedPhotos: backup.photos)
         loadError = nil; selectValidPet(); backup.discard()

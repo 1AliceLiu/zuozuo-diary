@@ -1,6 +1,7 @@
 import SwiftUI
 import PDFKit
 import UniformTypeIdentifiers
+import CoreText
 import ZuozuoCore
 
 struct ExportURL: Identifiable { let id = UUID(); let url: URL }
@@ -10,6 +11,7 @@ enum ReportPDF {
     static func create(pet: Pet, data: DiaryData, summary: ReportSummary, month: Date, year: Date, costs: Bool, notes: Bool) throws -> URL {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let renderer = UIGraphicsPDFRenderer(bounds: page)
+        var layoutError: Error?
         let bytes = renderer.pdfData { context in
             context.beginPage()
             let title = "\(pet.name) · 左左日记"
@@ -17,25 +19,27 @@ enum ReportPDF {
             "1AliceLiu · github.com/1AliceLiu/zuozuo-diary · 官方免费".draw(at: CGPoint(x: 36, y: 65), withAttributes: [.font: UIFont.systemFont(ofSize: 10), .foregroundColor: UIColor.secondaryLabel])
             drawChart(context: context, page: page, data: data, petID: pet.id, anchor: month, yearly: false, top: 108)
             drawChart(context: context, page: page, data: data, petID: pet.id, anchor: year, yearly: true, top: 410)
-            context.beginPage()
-            var y: CGFloat = 36
             let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byWordWrapping; paragraph.lineSpacing = 4
             let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.black, .paragraphStyle: paragraph]
-            for line in [title] + summary.lines(costs: costs, notes: notes) {
-                // Page long notes in short pieces so a single 10,000-character field cannot overflow one page.
-                let characters = Array(line)
-                let pieces = stride(from: 0, to: max(1, characters.count), by: 350).map { start in String(characters[start..<min(start + 350, characters.count)]) }
-                for piece in pieces {
-                    let rect = (piece as NSString).boundingRect(with: CGSize(width: 523, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: attributes, context: nil)
-                    let height = max(18, ceil(rect.height))
-                    if y + height > 800 { context.beginPage(); y = 36 }
-                    piece.draw(in: CGRect(x: 36, y: y, width: 523, height: height + 2), withAttributes: attributes)
-                    y += height + 9
-                }
+            let text = NSAttributedString(string: ([title] + summary.lines(costs: costs, notes: notes)).joined(separator: "\n\n"), attributes: attributes)
+            let framesetter = CTFramesetterCreateWithAttributedString(text)
+            var offset = 0
+            while offset < text.length {
+                context.beginPage()
+                let cg = context.cgContext
+                cg.saveGState(); cg.textMatrix = .identity
+                cg.translateBy(x: 0, y: page.height); cg.scaleBy(x: 1, y: -1)
+                let path = CGPath(rect: CGRect(x: 36, y: 36, width: 523, height: 770), transform: nil)
+                let frame = CTFramesetterCreateFrame(framesetter, CFRange(location: offset, length: 0), path, nil)
+                let visible = CTFrameGetVisibleStringRange(frame)
+                guard visible.length > 0 else { cg.restoreGState(); layoutError = DiaryError("报告文字排版失败，请缩短备注后重试"); break }
+                CTFrameDraw(frame, cg); cg.restoreGState()
+                offset += visible.length
             }
         }
+        if let layoutError { throw layoutError }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("左左日记-报告-\(UUID().uuidString.prefix(8)).pdf")
-        try bytes.write(to: url, options: .atomic)
+        try bytes.write(to: url, options: Data.WritingOptions.atomic)
         return url
     }
     private static func drawChart(context: UIGraphicsPDFRendererContext, page: CGRect, data: DiaryData, petID: String, anchor: Date, yearly: Bool, top: CGFloat) {

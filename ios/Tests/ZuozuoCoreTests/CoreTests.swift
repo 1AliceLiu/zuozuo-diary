@@ -28,6 +28,7 @@ final class CoreTests: XCTestCase {
         for value in ["", "-1", "1e4", "1,5", "nan", "1.12345", "1000000000", " 1"] { XCTAssertThrowsError(try Numbers.parse(value)) }
         XCTAssertThrowsError(try Numbers.parse("0")); XCTAssertEqual(try Numbers.parse("0", positive: false), 0)
         XCTAssertEqual(try Numbers.parse("1.2300"), Decimal(string: "1.23"))
+        XCTAssertThrowsError(try Numbers.parse("1\n"))
     }
     func testCaloriesAndUnknownLeftover() throws {
         var food = try fixture().entries[0].foods[0]
@@ -66,6 +67,13 @@ final class CoreTests: XCTestCase {
         data = try fixture(); data.entries[0].details["费用"] = "1.234"; XCTAssertThrowsError(try data.validate())
         data.entries[0].details["费用"] = "0.00"; XCTAssertNoThrow(try data.validate())
         XCTAssertFalse(DiaryData.validPhotoName("photos/a.jpg")); XCTAssertTrue(DiaryData.validPhotoName("a-123.jpg"))
+        XCTAssertFalse(DiaryData.validPhotoName("a.jpg\n"))
+    }
+    func testUTF16LimitsMatchAndroid() throws {
+        var data = try fixture(); data.pets[0].name = String(repeating: "🐱", count: 41)
+        XCTAssertThrowsError(try data.validate())
+        data.pets[0].name = String(repeating: "🐱", count: 40); XCTAssertNoThrow(try data.validate())
+        data.pets[0].id += "\n"; XCTAssertThrowsError(try data.validate())
     }
     func testMondayWeekAndMonthBoundaries() throws {
         let data = try fixture()

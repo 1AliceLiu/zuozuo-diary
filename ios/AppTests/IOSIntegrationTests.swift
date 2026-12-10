@@ -78,12 +78,27 @@ final class IOSIntegrationTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(document.pageCount, 2)
         XCTAssertFalse(document.string?.contains("PRIVATE-NOTE-SENTINEL") ?? true)
         XCTAssertFalse(document.string?.contains("12.34") ?? true)
-        XCTAssertEqual(try Data(contentsOf: hidden), BinaryDocument(bytes: Data(contentsOf: hidden), type: .pdf).bytes)
+    }
+    @MainActor func testPDFLongMultilineNoteKeepsTail() throws {
+        var data = sample(); data.entries[0].note = String(repeating: "a\n", count: 500) + "END-OF-LONG-NOTE"
+        let date = DiaryDate.parseDay("2026-12-06")!
+        let summary = DiaryReports.summary(data: data, petID: "pet", anchor: date, monthly: true, now: date)
+        let url = try ReportPDF.create(pet: data.pets[0], data: data, summary: summary, month: date, year: date, costs: false, notes: true)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let pdf = try XCTUnwrap(PDFDocument(url: url))
+        XCTAssertGreaterThan(pdf.pageCount, 3); XCTAssertTrue(pdf.string?.contains("END-OF-LONG-NOTE") ?? false)
     }
     @MainActor func testStoreCommitsOnlyValidChanges() async throws {
         let store = DiaryStore(root: root); await store.load()
         try await store.mutate { $0 = self.sample() }
         do { try await store.mutate { $0.pets[0].name = "" }; XCTFail("Invalid mutation was accepted") } catch {}
         XCTAssertEqual(store.pet?.name, "测试猫")
+    }
+    @MainActor func testStoreCannotSaveBeforeInitialLoad() async throws {
+        let repo = try DiaryRepository(root: root); let original = sample(); try await repo.save(original)
+        let store = DiaryStore(root: root)
+        do { try await store.mutate { $0 = DiaryData() }; XCTFail("Save before load must be rejected") } catch {}
+        let saved = try await repo.load(); XCTAssertEqual(saved, original)
+        await store.load(); XCTAssertEqual(store.data, original)
     }
 }

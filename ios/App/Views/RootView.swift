@@ -16,7 +16,8 @@ struct RootView: View {
             NavigationStack { ReportsView() }.tabItem { Label("报告", systemImage: "chart.xyaxis.line") }
             NavigationStack { PetsView() }.tabItem { Label("宠物", systemImage: "pawprint") }
         }
-        .overlay { if !store.loaded { ProgressView("正在读取记录…").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16)) } }
+        .disabled(!store.loaded || store.busy)
+        .overlay { if !store.loaded { ZStack { Color(.systemBackground).ignoresSafeArea(); ProgressView("正在读取记录…") } } }
         .alert("左左日记", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
             Button("知道了", role: .cancel) { store.message = nil }
         } message: { Text(store.message ?? "") }

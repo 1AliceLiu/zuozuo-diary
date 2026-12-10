@@ -29,4 +29,13 @@ final class DiaryUITests: XCTestCase {
         app.terminate(); app.launchArguments = ["--ui-testing"]; app.launch()
         XCTAssertTrue(app.staticTexts["体重 · 3.2 kg"].waitForExistence(timeout: 10))
     }
+    @MainActor func testLockCoversPresentedEditorAfterBackground() {
+        let app = XCUIApplication(); app.launchArguments = ["--ui-testing", "--reset-ui-data", "--demo-data", "--lock-on-background"]; app.launch()
+        let quick = app.buttons["quick-体重"]; XCTAssertTrue(quick.waitForExistence(timeout: 15)); quick.tap()
+        XCTAssertTrue(app.textFields["weight-value"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home); app.activate()
+        XCTAssertTrue(app.staticTexts["privacy-lock-cover"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.textFields["weight-value"].isHittable)
+        shot(app, "locked-editor")
+    }
 }

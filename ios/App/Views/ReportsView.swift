@@ -15,6 +15,7 @@ struct ReportsView: View {
     private var yearDate: Date { DiaryDate.parseDay(String(format: "%04d-01-01", year))! }
     private var summary: ReportSummary { DiaryReports.summary(data: store.data, petID: store.petID, anchor: anchor, monthly: monthly) }
     var body: some View {
+        let summary = self.summary
         Group {
             if store.pet == nil { EmptyPet() }
             else {

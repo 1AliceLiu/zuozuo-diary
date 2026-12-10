@@ -31,7 +31,7 @@ I hope it helps you keep track of everyday life with your pets, too.
 3. Open the APK in your phone's file manager, allow that file manager to install apps when Android asks, and finish installation.
 4. Open 「左左日记」 and add your first pet from Today / 「今天」. If needed, use Pet / 「宠物」 → Add to home screen / 「添加到手机桌面」.
 
-The app currently has a **Simplified Chinese interface**; documentation is available in Chinese and English. There is no iOS build.
+The app currently has a **Simplified Chinese interface**; documentation is available in Chinese and English. A native iOS version is being developed and verified; see the [iOS guide](ios/README.md) for signing and installation requirements.
 
 ### Update without losing your records
 

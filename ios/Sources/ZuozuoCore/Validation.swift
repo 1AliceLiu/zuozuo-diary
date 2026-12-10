@@ -12,7 +12,7 @@ public func require(_ condition: Bool, _ message: String) throws {
 
 public enum Numbers {
     public static func parse(_ value: String, positive: Bool = true) throws -> Decimal {
-        try require(value.range(of: #"^[0-9]{1,9}(\.[0-9]{1,4})?$"#, options: .regularExpression) != nil,
+        try require(value.range(of: #"\A[0-9]{1,9}(\.[0-9]{1,4})?\z"#, options: .regularExpression) != nil,
                     "请输入有效数字，最多 4 位小数")
         guard let number = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")) else { throw DiaryError("数字格式不正确") }
         try require(positive ? number > 0 : number >= 0, positive ? "数值必须大于零" : "数值不能小于零")
@@ -56,11 +56,11 @@ extension Food {
         return quantity * (unit == "千克" ? 1000 : 1) * density
     }
     public func validate() throws {
-        try require(!name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.count <= 160, "请填写食物名称（最多 160 字）")
+        try require(!name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.utf16.count <= 160, "请填写食物名称（最多 160 个 UTF-16 单元）")
         try require(DiaryOptions.categories.contains(category) && DiaryOptions.units.contains(unit), "不支持的食物分类或单位")
         let quantity = try Numbers.parse(amount)
         if !leftover.isEmpty { try require(Numbers.parse(leftover, positive: false) <= quantity, "剩余量不能超过投喂量") }
-        try require(energy.count <= 20 && portionGrams.count <= 20, "包装热量或每份净重过长")
+        try require(energy.utf16.count <= 20 && portionGrams.utf16.count <= 20, "包装热量或每份净重过长")
         if energyUnit == "kcal/份" && !portionGrams.isEmpty { _ = try Numbers.parse(portionGrams) }
         _ = try density()
     }
@@ -78,14 +78,14 @@ extension Food {
 
 extension DiaryData {
     public static func validPhotoName(_ name: String) -> Bool {
-        name.range(of: #"^[A-Za-z0-9-]{1,80}\.jpg$"#, options: .regularExpression) != nil
+        name.range(of: #"\A[A-Za-z0-9-]{1,80}\.jpg\z"#, options: .regularExpression) != nil
     }
     public func validate() throws {
         try require(format == "zuozuo-diary" && version == 1, "不是受支持的左左日记备份")
         try require(pets.count <= 100 && entries.count <= 100000 && reminders.count <= 10000 && presets.count <= 10000, "记录数量超过当前版本上限")
         var ids = Set<String>()
         func identifier(_ id: String) throws {
-            try require(id.range(of: #"^[A-Za-z0-9-]{1,80}$"#, options: .regularExpression) != nil && ids.insert(id).inserted, "记录标识无效或重复")
+            try require(id.range(of: #"\A[A-Za-z0-9-]{1,80}\z"#, options: .regularExpression) != nil && ids.insert(id).inserted, "记录标识无效或重复")
         }
         func date(_ text: String, optional: Bool = false) throws {
             if optional && text.isEmpty { return }
@@ -98,10 +98,10 @@ extension DiaryData {
         }
         for pet in pets {
             try identifier(pet.id)
-            try require(!pet.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pet.name.count <= 80, "请填写宠物名字（最多 80 字）")
-            try require(pet.species.count <= 40 && pet.breed.count <= 80 && pet.sex.count <= 20, "宠物资料内容过长")
+            try require(!pet.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pet.name.utf16.count <= 80, "请填写宠物名字（过长的名字请缩短）")
+            try require(pet.species.utf16.count <= 40 && pet.breed.utf16.count <= 80 && pet.sex.utf16.count <= 20, "宠物资料内容过长")
             try date(pet.birthday, optional: true); try date(pet.adopted, optional: true)
-            try require(DiaryOptions.neutered.contains(pet.neutered) && pet.dailyKcal.count <= 20, "绝育状态或热量目标无效")
+            try require(DiaryOptions.neutered.contains(pet.neutered) && pet.dailyKcal.utf16.count <= 20, "绝育状态或热量目标无效")
             if !pet.dailyKcal.isEmpty {
                 let target = try Numbers.parse(pet.dailyKcal)
                 try require(target >= 10 && target <= 2000, "每日热量目标须在 10–2000 kcal 之间")
@@ -113,9 +113,9 @@ extension DiaryData {
             try require(petIDs.contains(entry.petId), "记录关联的宠物不存在")
             try require(DiaryOptions.types.contains(entry.type), "不支持的记录类型")
             try time(entry.at)
-            try require(entry.note.count <= 10000 && entry.reminderId.count <= 160, "备注或提醒标识过长")
+            try require(entry.note.utf16.count <= 10000 && entry.reminderId.utf16.count <= 160, "备注或提醒标识过长")
             try require(entry.details.count <= 30 && entry.photos.count <= 12 && entry.foods.count <= 30, "单条记录内容过多")
-            for (key, value) in entry.details { try require(key.count <= 80 && value.count <= 10000, "记录字段过长") }
+            for (key, value) in entry.details { try require(key.utf16.count <= 80 && value.utf16.count <= 10000, "记录字段过长") }
             try require(entry.photos.allSatisfy(Self.validPhotoName), "照片路径无效")
             if entry.type == "饮食" {
                 try require(!entry.foods.isEmpty, "至少添加一种食物")
@@ -131,7 +131,7 @@ extension DiaryData {
             try identifier(reminder.id)
             try require(petIDs.contains(reminder.petId), "提醒关联的宠物不存在")
             try require(DiaryOptions.reminderTypes.contains(reminder.type) && DiaryOptions.repeats.contains(reminder.repeat) && ["待办", "已完成", "已跳过"].contains(reminder.status), "提醒选项无效")
-            try require(!reminder.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && reminder.title.count <= 160 && reminder.note.count <= 10000 && reminder.lastNotified.count <= 80, "提醒内容无效或过长")
+            try require(!reminder.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && reminder.title.utf16.count <= 160 && reminder.note.utf16.count <= 10000 && reminder.lastNotified.utf16.count <= 80, "提醒内容无效或过长")
             try time(reminder.due)
         }
         for preset in presets {

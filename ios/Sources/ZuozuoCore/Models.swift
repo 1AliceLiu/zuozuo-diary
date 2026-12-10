@@ -164,12 +164,12 @@ public enum DiaryDate {
     public static func day(_ date: Date) -> String { formatter("yyyy-MM-dd").string(from: date) }
     public static func time(_ date: Date) -> String { formatter("yyyy-MM-dd'T'HH:mm").string(from: date) }
     public static func parseDay(_ text: String) -> Date? {
-        guard text.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil,
+        guard text.range(of: #"\A\d{4}-\d{2}-\d{2}\z"#, options: .regularExpression) != nil,
               let date = formatter("yyyy-MM-dd").date(from: text), day(date) == text else { return nil }
         return date
     }
     public static func parseTime(_ text: String) -> Date? {
-        guard text.range(of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?$"#, options: .regularExpression) != nil,
+        guard text.range(of: #"\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?\z"#, options: .regularExpression) != nil,
               parseDay(String(text.prefix(10))) != nil else { return nil }
         return formatter(text.count >= 19 ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd'T'HH:mm").date(from: String(text.prefix(19)))
     }
