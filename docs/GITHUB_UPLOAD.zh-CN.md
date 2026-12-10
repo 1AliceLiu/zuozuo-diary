@@ -2,6 +2,8 @@
 
 目标仓库：[`1AliceLiu/zuozuo-diary`](https://github.com/1AliceLiu/zuozuo-diary)。本指南说明公开源码和发布安卓安装包的步骤，也可用于之后的版本更新。
 
+**当前状态**：v1.3.1 已发布，下面的首次上传步骤保留作参考，不要重新创建或覆盖该标签。当前 App Fair 准备分支新增 GPL 完整条文、隐私及申请说明，应按更新后的 `UPLOAD_MANIFEST.txt` 上传；旧的源码 ZIP 不包含这些新材料。iOS 上架步骤见 [App Fair 申请进度](APP_FAIR.zh-CN.md)。
+
 ## 两份材料分别做什么
 
 | 材料 | 用途 | 放在哪里 |
@@ -25,7 +27,7 @@ APK 不需要放进 Git 历史。GitHub Releases 专门用于向用户提供安�
 1. 解压源码上传 ZIP，打开里面的 `zuozuo-diary-v1.3.1` 文件夹。
 2. 把**里面的文件和文件夹**拖入上传区，保持 `app/`、`tests/`、`docs/images/` 等目录结构。
 3. 确认 README.md 在仓库根目录，不要上传成 `github-upload/.../README.md`，也不要只上传一个 ZIP。
-4. 确认 `.gitignore` 和 `LICENSE.md` 也在根目录，然后提交，例如填写 `Prepare Zuozuo Diary v1.3.1`。
+4. 确认 `.gitignore`、`LICENSE.md` 和新 GPL 分支的 `LICENSE.txt` 也在根目录；更新时使用新的分支和提交说明，不覆盖历史发布标签。
 5. 查看首页：四张功能图应能打开，English 链接应跳到英文说明。
 
 如果你已经习惯 Git，也可以在准备好的源码目录初始化并提交、添加 remote 后推送；不要直接对原始工作目录执行 `git add .`。
@@ -79,7 +81,7 @@ UPLOAD_MANIFEST.txt
 
 - 应用顶部、宠物设置里均提供 `1AliceLiu` 的 GitHub 免费下载入口；当前入口链接作者主页 `https://github.com/1AliceLiu`，仓库发布后可从主页进入项目。
 - README 提供本仓库 Releases 地址，告诉用户不需要购买安装包、激活码或会员。
-- 使用自定义 `LICENSE.md`：APK 免费使用、限制转售；允许非商业 fork、修改、公开分享同条款的源码和提交 PR 共同开发。免费测试 APK 须注明非官方来源。作者与贡献者各自保留版权，商业整合与收费分发另需许可。不要同时选择与该意图冲突的许可。
+- 新版本使用 `GPL-2.0-or-later`，同时上传完整 `LICENSE.txt` 和中英文 `LICENSE.md`。官方免费下载，作者保留版权，允许符合 GPL 条件的收费再分发；历史版本不回写。App Fair 申请见 [发布准备](APP_FAIR.zh-CN.md)。
 - 水印与条款不能技术性阻止复制、改包或转售。保持官方签名、公布 SHA-256、持续提供免费入口，能帮助用户辨认原版。
 - GitHub 公共仓库仍允许平台条款范围内的查看与 fork，不能承诺「禁止任何人 fork」。[GitHub 许可说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)。
 

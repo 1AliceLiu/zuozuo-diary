@@ -77,7 +77,7 @@ Restore a backup only when you actually need to: restoring **replaces** the app'
 
 Official APKs are free from [this project's Releases](https://github.com/1AliceLiu/zuozuo-diary/releases). **You do not need to buy an APK, download link, activation code or membership.** Sharing the official project link is welcome.
 
-The custom [Free Use and Copyright Notice](LICENSE.md) permits free use of the official APK and restricts unauthorized resale. **Forks, modifications, public collaboration branches and Pull Requests are welcome.** Retain copyright and original-source notices and use the same terms; unofficial test APKs must be free and clearly identified. The author and contributors retain their respective copyrights. Commercial integration or paid distribution requires separate permission. **This is not a project licensed under MIT, Apache, GPL or another standard open-source license.**
+This branch is licensed under **[GPL-2.0-or-later](LICENSE.md)**; the complete license is in [LICENSE.txt](LICENSE.txt). Official releases remain free. Forks, modifications and Pull Requests are welcome. Authors retain copyright; commercial redistribution is permitted subject to the GPL, without an additional resale prohibition. Historical APKs and tags retain their attached notices.
 
 A watermark or notice cannot technically prevent copying, repackaging or resale. Release assets include SHA-256 checksums so you can compare a downloaded file with the author's published copy.
 
@@ -109,3 +109,5 @@ See [development notes](docs/DEVELOPMENT.md) for tool paths, tested versions, si
 | `LICENSE.md` | Free-use and copyright terms |
 
 You are welcome to [fork the project](https://github.com/1AliceLiu/zuozuo-diary/fork) and submit a Pull Request; see [Contributing](CONTRIBUTING.md). For bugs or suggestions, open an [Issue](https://github.com/1AliceLiu/zuozuo-diary/issues) with your phone model, Android/app versions and reproduction steps. Redact private details from screenshots. Maintainer publication steps are in the [Chinese GitHub upload guide](docs/GITHUB_UPLOAD.zh-CN.md).
+
+> App Fair publication preparation is in progress; the app is not yet available on the App Store. See [submission status](docs/APP_FAIR.md).
