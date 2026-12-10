@@ -37,6 +37,7 @@ assets/zuozuo-avatar.png
 build.py
 docs/APP_FAIR.md
 docs/APP_FAIR.zh-CN.md
+docs/APP_FAIR_STORE.md
 docs/DEVELOPMENT.md
 docs/GITHUB_UPLOAD.zh-CN.md
 docs/IOS_DISTRIBUTION.zh-CN.md

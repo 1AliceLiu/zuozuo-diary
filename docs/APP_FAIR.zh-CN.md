@@ -2,7 +2,7 @@
 
 [English](APP_FAIR.md)
 
-左左日记正在准备通过 **App Fair 免费上架 iOS App Store**。目前尚未获得接收或上架批准，没有可供用户安装的 App Store 链接。
+左左日记正在准备通过 **App Fair 免费上架 iOS App Store**。已于 2026-12-10 提交[首次申请介绍 #11](https://github.com/orgs/appfair/discussions/11)。目前尚未获得接收或上架批准，没有可供用户安装的 App Store 链接。
 
 ## 项目介绍
 
@@ -31,7 +31,7 @@ App Fair 要求接入的设置模块含在线目录与链接功能。日记和�
 
 ## 上架前的步骤
 
-1. 提交项目介绍，获得维护者对迁移路线的反馈。
+1. **已提交**：[项目介绍 #11](https://github.com/orgs/appfair/discussions/11)，等待维护者确认 iOS 优先、SwiftUI 嵌入及网页初期范围是否可接受。
 2. 建立符合要求的仓库，只向指定仓库授予 Publisher 权限。
 3. 完成 Day 宿主并测试弹窗、照片、备份恢复、PDF、本地通知和解锁生命周期。
 4. 发布项目网站、隐私和支持页面，准备准确的商店文案与真实尺寸截图。
@@ -39,5 +39,7 @@ App Fair 要求接入的设置模块含在线目录与链接功能。日记和�
 6. 经过 App Fair 与苹果审核后，再提供安装入口。
 
 问题反馈：[GitHub Issues](https://github.com/1AliceLiu/zuozuo-diary/issues)。请使用虚构示例，不要在公开反馈中上传个人日记、照片、备份或凭据。
+
+当前需要等待的是讨论 #11 中的迁移范围决定。现有原生 iOS 工程没有被未经验证的 Day 骨架替换；只有约定的实现和发布检查全部完成后，才会提交目录 PR。[中英文商店文案与审核说明](APP_FAIR_STORE.md)已为后续阶段准备好。
 
 官方依据：[入门流程](https://appfair.org/docs/getting-started/)、[准入要求](https://appfair.org/docs/inclusion-criteria/)、[分发条款](https://appfair.org/marketplace/distribution/)。

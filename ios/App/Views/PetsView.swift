@@ -145,7 +145,7 @@ struct AboutView: View {
         List {
             Section("灵感来自左左") { Text("这个小应用来自我的小猫左左。我不喜欢用日历记录每件事，所以做了这个简洁、不收费的宠物照护记录工具。") }
             Section("版权与协作") { Text("© 2026 1AliceLiu 及各贡献者。按 GPL-2.0-or-later 开源，欢迎 fork、修改和 PR 协作。官方版本免费提供；再分发须遵守 GPL 的源码、版权和许可证要求。详见 GitHub 的 LICENSE.md。")
-                Link("查看项目与授权说明", destination: DiaryOptions.source)
+                Link("查看项目与授权说明", destination: URL(string: "https://github.com/1AliceLiu/zuozuo-diary/blob/feature/appfair-preparation/LICENSE.md")!)
             }
             Section("第三方组件") { Text("ZIPFoundation 用于完整 ZIP 备份。该组件单独采用 MIT 许可，不改变本项目自身的授权条款。")
                 if let url = Bundle.main.url(forResource: "ZIPFoundation-LICENSE", withExtension: "txt"), let text = try? String(contentsOf: url, encoding: .utf8) { Text(text).font(.caption) }

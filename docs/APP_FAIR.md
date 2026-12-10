@@ -2,7 +2,7 @@
 
 [简体中文](APP_FAIR.zh-CN.md)
 
-Zuozuo Diary is being prepared for a **free iOS App Store release through App Fair**. It is not accepted or published yet. There is no App Store installation link at this stage.
+Zuozuo Diary is being prepared for a **free iOS App Store release through App Fair**. The [initial introduction was submitted as discussion #11](https://github.com/orgs/appfair/discussions/11) on 2026-12-10. It is not accepted or published yet. There is no App Store installation link at this stage.
 
 ## Project
 
@@ -31,7 +31,7 @@ The required App Fair settings module includes online catalog/link functionality
 
 ## Release gates
 
-1. Submit an initial project introduction for maintainer feedback.
+1. **Submitted:** [initial project introduction #11](https://github.com/orgs/appfair/discussions/11); awaiting maintainer feedback on the iOS-first SwiftUI bridge and the limited initial web scope.
 2. Establish the required repository and narrowly scoped App Fair Publisher access.
 3. Complete and test the Day host, including sheets, photo selection, backup/restore, PDF export, notifications and authentication lifecycle.
 4. Publish the generated website, privacy/support pages, accurate store metadata and real device-size screenshots.
@@ -39,5 +39,7 @@ The required App Fair settings module includes online catalog/link functionality
 6. Obtain App Fair review and Apple review before presenting an installation link.
 
 Support: [GitHub Issues](https://github.com/1AliceLiu/zuozuo-diary/issues). Please use synthetic data in public reports; do not upload your diary, photos, backups or credentials.
+
+The current external dependency is the scope decision in discussion #11. The original native iOS app has not been replaced with the unverified Day scaffold. A catalog PR will only be made after the agreed implementation and release gates are satisfied. [Store copy and review notes](APP_FAIR_STORE.md) are prepared for that later stage.
 
 Primary requirements: [Getting started](https://appfair.org/docs/getting-started/), [inclusion criteria](https://appfair.org/docs/inclusion-criteria/), [distribution terms](https://appfair.org/marketplace/distribution/).
