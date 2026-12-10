@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zuozuo.diary.tests">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application android:label="Zuozuo tests" android:debuggable="true" />
+    <instrumentation android:name="com.zuozuo.diary.DeviceTests" android:targetPackage="com.zuozuo.diary" />
+    <instrumentation android:name="com.zuozuo.diary.ShowcaseScreenshots" android:targetPackage="com.zuozuo.diary" />
+</manifest>
