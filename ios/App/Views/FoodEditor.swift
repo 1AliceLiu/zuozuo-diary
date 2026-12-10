@@ -3,11 +3,12 @@ import ZuozuoCore
 
 struct FoodEditor: View {
     @Binding var food: Food
+    var row = 0
     var body: some View {
-        TextField("食物名称 / 品牌", text: $food.name).accessibilityIdentifier("food-name")
+        TextField("食物名称 / 品牌", text: $food.name).accessibilityIdentifier("food-name-\(row)")
         Picker("分类", selection: $food.category) { ForEach(DiaryOptions.categories, id: \.self) { Text($0) } }
         HStack {
-            TextField("投喂量", text: $food.amount).keyboardType(.decimalPad).accessibilityIdentifier("food-amount")
+            TextField("投喂量", text: $food.amount).keyboardType(.decimalPad).accessibilityIdentifier("food-amount-\(row)")
             Picker("单位", selection: $food.unit) { ForEach(DiaryOptions.units, id: \.self) { Text($0) } }.labelsHidden()
         }
         HStack {

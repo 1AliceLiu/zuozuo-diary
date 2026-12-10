@@ -56,7 +56,7 @@ extension Food {
         return quantity * (unit == "千克" ? 1000 : 1) * density
     }
     public func validate() throws {
-        try require(!name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.utf16.count <= 160, "请填写食物名称（最多 160 个 UTF-16 单元）")
+        try require(!name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && name.utf16.count <= 160, "请填写食物名称（过长的名称请缩短）")
         try require(DiaryOptions.categories.contains(category) && DiaryOptions.units.contains(unit), "不支持的食物分类或单位")
         let quantity = try Numbers.parse(amount)
         if !leftover.isEmpty { try require(Numbers.parse(leftover, positive: false) <= quantity, "剩余量不能超过投喂量") }

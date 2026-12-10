@@ -79,13 +79,14 @@ struct EntryEditor: View {
     private var foodSections: some View {
         Group {
             ForEach($entry.foods) { $food in
+                let row = entry.foods.firstIndex { $0.id == food.id } ?? 0
                 Section(food.name.isEmpty ? "食物" : food.name) {
-                    FoodEditor(food: $food)
-                    if entry.foods.count > 1 { Button("移除此食物", role: .destructive) { let id = food.id; entry.foods.removeAll { $0.id == id } }.buttonStyle(.borderless).accessibilityIdentifier("remove-food") }
+                    FoodEditor(food: $food, row: row)
+                    if entry.foods.count > 1 { Button("移除此食物", role: .destructive) { let id = food.id; entry.foods.removeAll { $0.id == id } }.buttonStyle(.borderless).accessibilityIdentifier("remove-food-\(row)") }
                 }
             }
             Section {
-                Button("添加一种食物", systemImage: "plus") { entry.foods.append(Food()) }.disabled(entry.foods.count >= 30)
+                Button("添加一种食物", systemImage: "plus") { entry.foods.append(Food()) }.disabled(entry.foods.count >= 30).accessibilityIdentifier("add-food")
                 Menu {
                     ForEach(store.data.presets.filter { $0.petId == entry.petId }) { preset in
                         Button(preset.food.name) {
