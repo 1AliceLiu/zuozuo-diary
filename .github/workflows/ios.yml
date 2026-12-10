@@ -1,0 +1,54 @@
+name: iOS build and tests
+on:
+  push:
+    branches: [main, feature/ios-app]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Core tests
+        run: swift test --package-path ios
+      - name: Install XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - name: Generate project
+        run: cd ios && xcodegen generate
+      - name: Build device app without signing
+        run: xcodebuild -project ios/ZuozuoDiary.xcodeproj -scheme ZuozuoDiary -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build-device CODE_SIGNING_ALLOWED=NO build
+      - name: Choose simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for devices in d["devices"].values() for x in devices if "iPhone" in x["name"]))')
+          echo "SIMULATOR_ID=$UDID" >> "$GITHUB_ENV"
+      - name: Simulator integration and UI tests
+        run: xcodebuild -project ios/ZuozuoDiary.xcodeproj -scheme ZuozuoDiary -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -derivedDataPath ios/build-simulator -resultBundlePath ios/TestResults.xcresult CODE_SIGNING_ALLOWED=NO test
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p ios/artifacts
+          if [ -d ios/TestResults.xcresult ]; then
+            xcrun xcresulttool export attachments --path ios/TestResults.xcresult --output-path ios/artifacts/screenshots || true
+          fi
+      - name: Package unsigned device app for developer signing only
+        run: |
+          mkdir -p ios/artifacts/Payload
+          cp -R ios/build-device/Build/Products/Release-iphoneos/ZuozuoDiary.app ios/artifacts/Payload/
+          cd ios/artifacts
+          ditto -c -k --keepParent Payload ZuozuoDiary-unsigned.ipa
+          rm -r Payload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-build-and-test-results
+          path: |
+            ios/artifacts
+            ios/TestResults.xcresult
+          retention-days: 14

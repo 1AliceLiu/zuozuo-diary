@@ -81,6 +81,10 @@ The custom [Free Use and Copyright Notice](LICENSE.md) permits free use of the o
 
 A watermark or notice cannot technically prevent copying, repackaging or resale. Release assets include SHA-256 checksums so you can compare a downloaded file with the author's published copy.
 
+## iOS version
+
+A native iOS 17+ version is being developed and verified; see the [iOS build, migration and installation guide](ios/README.md). It shares the Android ZIP backup format. iPhone installation requires Apple signing; an APK or unsigned IPA is not directly installable on iPhone. The Android release remains available above.
+
 ## Development and feedback
 
 The app uses **native Android Java views**. A Python script invokes local Android SDK/JDK tools. The installed app needs no Python, Gradle, server or runtime third-party library.

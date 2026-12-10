@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+Generated/
+build-device/
+build-simulator/
+TestResults.xcresult/
+artifacts/
+App/Assets.xcassets/AppIcon.appiconset/icon.png
+*.ipa
+*.p12
+*.mobileprovision
+xcuserdata/
