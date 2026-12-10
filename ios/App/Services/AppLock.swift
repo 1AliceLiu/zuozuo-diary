@@ -14,7 +14,8 @@ final class AppLock {
     private var context: LAContext?
     init(preferences: UserDefaults = .standard, evaluation: (() async throws -> Bool)? = nil) {
         self.preferences = preferences; self.evaluation = evaluation
-        enabled = preferences.bool(forKey: "appLock"); unlocked = !enabled
+        let saved = preferences.bool(forKey: "appLock")
+        enabled = saved; unlocked = !saved
     }
     func authenticate() async -> Bool {
         guard !authenticating else { return false }

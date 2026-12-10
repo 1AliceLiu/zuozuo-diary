@@ -29,8 +29,8 @@ struct PetMenu: View {
     var body: some View {
         Menu {
             ForEach(store.data.pets) { pet in Button(pet.name, systemImage: pet.id == store.petID ? "checkmark" : "pawprint") { store.select(pet.id) } }
-        } label: { Label(store.pet?.name ?? "左左日记", systemImage: "pawprint.fill").font(.headline) }
-        .accessibilityLabel("切换宠物")
+        } label: { Label(store.pet?.name ?? "左左日记", systemImage: "pawprint.fill").labelStyle(.titleAndIcon).font(.headline) }
+        .accessibilityLabel("切换宠物，当前 " + (store.pet?.name ?? "暂无宠物"))
     }
 }
 
