@@ -85,6 +85,8 @@ A watermark or notice cannot technically prevent copying, repackaging or resale.
 
 A native iOS 17+ version is being developed and verified; see the [iOS build, migration and installation guide](ios/README.md). It shares the Android ZIP backup format. iPhone installation requires Apple signing; an APK or unsigned IPA is not directly installable on iPhone. The Android release remains available above.
 
+See [real iOS screenshots and validation notes](docs/IOS_PREVIEW.md). The current delivery focuses on UI preview and testing; physical-device installation is deferred.
+
 ## Development and feedback
 
 The app uses **native Android Java views**. A Python script invokes local Android SDK/JDK tools. The installed app needs no Python, Gradle, server or runtime third-party library.
