@@ -26,7 +26,7 @@ struct ZuozuoDiaryApp: App {
     var body: some Scene {
         WindowGroup {
             RootView().environment(store).environment(lock)
-            .background(WindowPrivacyShield(lock: lock, inactive: phase != .active))
+            .background(WindowPrivacyShield(lock: lock, inactive: phase != .active, enabled: lock.enabled, unlocked: lock.unlocked, authenticating: lock.authenticating))
             .tint(Theme.green)
             .environment(\.locale, Locale(identifier: "zh_Hans_CN"))
             .task {
@@ -38,8 +38,8 @@ struct ZuozuoDiaryApp: App {
                 #endif
             }
             .onChange(of: phase) { _, value in
-                if value != .active { lock.lock() }
-                if value == .active { Task { await store.notifications.synchronize(store.data) } }
+                if value != .active { lock.lock(background: value == .background) }
+                if value == .active && store.loaded && store.loadError == nil { Task { await store.notifications.synchronize(store.data) } }
             }
             .privacySensitive(lock.enabled)
         }

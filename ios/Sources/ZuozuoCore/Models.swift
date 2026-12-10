@@ -37,7 +37,9 @@ public struct Pet: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-public struct Food: Codable, Equatable, Sendable {
+public struct Food: Codable, Equatable, Identifiable, Sendable {
+    // Editor identity is deliberately excluded from Android's JSON schema and semantic equality.
+    public var id = UUID()
     public var name = ""
     public var category = "主粮"
     public var unit = "克"
@@ -47,6 +49,9 @@ public struct Food: Codable, Equatable, Sendable {
     public var energyUnit = "kcal/kg"
     public var portionGrams = ""
     public init() {}
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.name == rhs.name && lhs.category == rhs.category && lhs.unit == rhs.unit && lhs.amount == rhs.amount && lhs.leftover == rhs.leftover && lhs.energy == rhs.energy && lhs.energyUnit == rhs.energyUnit && lhs.portionGrams == rhs.portionGrams
+    }
     enum CodingKeys: String, CodingKey { case name, category, unit, amount, leftover, energy, energyUnit, portionGrams }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -152,26 +157,30 @@ public enum DiaryDate {
         c.minimumDaysInFirstWeek = 4
         return c
     }
-    static func formatter(_ pattern: String) -> DateFormatter {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.calendar = calendar
-        f.timeZone = .current
-        f.dateFormat = pattern
-        f.isLenient = false
-        return f
+    public static func day(_ date: Date) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
     }
-    public static func day(_ date: Date) -> String { formatter("yyyy-MM-dd").string(from: date) }
-    public static func time(_ date: Date) -> String { formatter("yyyy-MM-dd'T'HH:mm").string(from: date) }
+    public static func time(_ date: Date) -> String {
+        let c = calendar.dateComponents([.hour, .minute], from: date)
+        return day(date) + String(format: "T%02d:%02d", c.hour!, c.minute!)
+    }
     public static func parseDay(_ text: String) -> Date? {
-        guard text.range(of: #"\A\d{4}-\d{2}-\d{2}\z"#, options: .regularExpression) != nil,
-              let date = formatter("yyyy-MM-dd").date(from: text), day(date) == text else { return nil }
+        guard text.range(of: #"\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z"#, options: .regularExpression) != nil else { return nil }
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, parts[0] > 0,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])), day(date) == text else { return nil }
         return date
     }
     public static func parseTime(_ text: String) -> Date? {
-        guard text.range(of: #"\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?\z"#, options: .regularExpression) != nil,
-              parseDay(String(text.prefix(10))) != nil else { return nil }
-        return formatter(text.count >= 19 ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd'T'HH:mm").date(from: String(text.prefix(19)))
+        guard text.range(of: #"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,9})?)?\z"#, options: .regularExpression) != nil,
+              let day = parseDay(String(text.prefix(10))) else { return nil }
+        let parts = text.dropFirst(11).split(separator: ":")
+        guard let hour = Int(parts[0]), let minute = Int(parts[1]), hour < 24, minute < 60 else { return nil }
+        let second = parts.count > 2 ? Int(parts[2].split(separator: ".")[0])! : 0
+        guard second < 60 else { return nil }
+        // JSON timestamps are local wall-clock values, as on Android. Preserve their text across timezone changes.
+        return calendar.date(bySettingHour: hour, minute: minute, second: second, of: day)
     }
     public static func adding(_ component: Calendar.Component, _ value: Int, to date: Date) -> Date {
         calendar.date(byAdding: component, value: value, to: date) ?? date

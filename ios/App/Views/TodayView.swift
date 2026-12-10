@@ -4,14 +4,15 @@ import ZuozuoCore
 struct TodayView: View {
     @Environment(DiaryStore.self) private var store
     @State private var request: EntryRequest?
-    private var today: [Entry] { store.entries.filter { DiaryDate.calendar.isDateInToday($0.date) } }
-    private var offeredText: String {
-        let foods = today.filter { $0.type == "饮食" }.flatMap(\.foods).filter { $0.category != "饮水" }
+    private var today: [Entry] { let key = DiaryDate.day(Date()); return store.entries.filter { $0.at.hasPrefix(key) } }
+    private func offeredText(_ entries: [Entry]) -> String {
+        let foods = entries.filter { $0.type == "饮食" }.flatMap(\.foods).filter { $0.category != "饮水" }
         let known = foods.compactMap { try? $0.calories(intake: false) }
         guard !known.isEmpty else { return "暂无可计算数据" }
         return Numbers.text(known.reduce(0, +), places: 2) + " kcal" + (known.count < foods.count ? "（部分食物）" : "")
     }
     var body: some View {
+        let today = self.today
         Group {
             if let error = store.loadError {
                 ContentUnavailableView("本地记录读取失败", systemImage: "externaldrive.badge.exclamationmark", description: Text(error + "\n请在宠物页重试读取或从备份恢复。"))
@@ -24,7 +25,7 @@ struct TodayView: View {
                                 Label("已记录投喂", systemImage: "fork.knife").font(.subheadline)
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 4) {
-                                    Text(offeredText).font(.subheadline.weight(.medium)).foregroundStyle(Theme.green)
+                                    Text(offeredText(today)).font(.subheadline.weight(.medium)).foregroundStyle(Theme.green)
                                     Text("\(today.filter { $0.type == "饮食" }.count) 餐").font(.caption).foregroundStyle(.secondary)
                                 }
                             }

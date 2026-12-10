@@ -52,7 +52,7 @@ struct EntryRequest: Identifiable {
     var id: String { entry.id }
     init(type: String, petID: String, copying: Entry? = nil) {
         entry = Entry(); entry.petId = petID; entry.type = type
-        if let copying { entry.foods = copying.foods.map { var f = $0; f.leftover = ""; return f } }
+        if let copying { entry.foods = copying.foods.map { var f = $0; f.id = UUID(); f.leftover = ""; return f } }
         if type == "饮食" && entry.foods.isEmpty { entry.foods = [Food()] }
     }
     init(entry: Entry) { self.entry = entry }

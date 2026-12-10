@@ -13,6 +13,9 @@ final class CoreTests: XCTestCase {
         let json = try JSONSerialization.jsonObject(with: bytes) as! [String: Any]
         let preset = (json["presets"] as! [[String: Any]])[0]
         XCTAssertEqual(preset["name"] as? String, "鸡肉主粮"); XCTAssertNil(preset["food"])
+        XCTAssertEqual(preset["id"] as? String, "demo-preset")
+        let entry = (json["entries"] as! [[String: Any]])[0]
+        XCTAssertNil((entry["foods"] as! [[String: Any]])[0]["id"])
         XCTAssertEqual(original.entries[1].at, "2026-12-06T10:00:12.123456789")
         XCTAssertNotEqual(original.entries[1].date, .distantPast)
     }

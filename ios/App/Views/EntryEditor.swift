@@ -78,10 +78,10 @@ struct EntryEditor: View {
     }
     private var foodSections: some View {
         Group {
-            ForEach(entry.foods.indices, id: \.self) { index in
-                Section("食物 \(index + 1)") {
-                    FoodEditor(food: $entry.foods[index])
-                    if entry.foods.count > 1 { Button("移除此食物", role: .destructive) { entry.foods.remove(at: index) }.buttonStyle(.borderless) }
+            ForEach($entry.foods) { $food in
+                Section(food.name.isEmpty ? "食物" : food.name) {
+                    FoodEditor(food: $food)
+                    if entry.foods.count > 1 { Button("移除此食物", role: .destructive) { let id = food.id; entry.foods.removeAll { $0.id == id } }.buttonStyle(.borderless).accessibilityIdentifier("remove-food") }
                 }
             }
             Section {
@@ -89,7 +89,7 @@ struct EntryEditor: View {
                 Menu {
                     ForEach(store.data.presets.filter { $0.petId == entry.petId }) { preset in
                         Button(preset.food.name) {
-                            var food = preset.food; food.leftover = ""
+                            var food = preset.food; food.id = UUID(); food.leftover = ""
                             if entry.foods.count == 1 && entry.foods[0].name.isEmpty { entry.foods = [] }
                             entry.foods.append(food)
                         }

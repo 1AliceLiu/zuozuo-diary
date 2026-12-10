@@ -5,6 +5,10 @@ import UIKit
 struct WindowPrivacyShield: UIViewRepresentable {
     let lock: AppLock
     let inactive: Bool
+    // Explicit values keep the UIKit bridge subscribed to successful authentication and settings changes.
+    let enabled: Bool
+    let unlocked: Bool
+    let authenticating: Bool
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeUIView(context: Context) -> Probe {
         let probe = Probe(); let coordinator = context.coordinator
@@ -26,10 +30,32 @@ struct WindowPrivacyShield: UIViewRepresentable {
         var inactive = false
         var shield: UIWindow?
         weak var original: UIWindow?
+        var suspended = false
+        var observers: [NSObjectProtocol] = []
         func render(probe: Probe) {
             guard let lock, let window = probe.window, let scene = window.windowScene else { return }
             original = window
-            let covered = lock.enabled && (inactive || !lock.unlocked)
+            if observers.isEmpty {
+                observers.append(NotificationCenter.default.addObserver(forName: UIScene.willDeactivateNotification, object: scene, queue: .main) { [weak self, weak probe] _ in
+                    MainActor.assumeIsolated {
+                        guard let self, let probe else { return }
+                        self.suspended = true; self.lock?.lock(); self.render(probe: probe)
+                    }
+                })
+                observers.append(NotificationCenter.default.addObserver(forName: UIScene.didActivateNotification, object: scene, queue: .main) { [weak self, weak probe] _ in
+                    MainActor.assumeIsolated {
+                        guard let self, let probe else { return }
+                        self.suspended = false; self.render(probe: probe)
+                    }
+                })
+                observers.append(NotificationCenter.default.addObserver(forName: UIScene.didEnterBackgroundNotification, object: scene, queue: .main) { [weak self, weak probe] _ in
+                    MainActor.assumeIsolated {
+                        guard let self, let probe else { return }
+                        self.suspended = true; self.lock?.lock(background: true); self.render(probe: probe)
+                    }
+                })
+            }
+            let covered = lock.enabled && (inactive || suspended || !lock.unlocked)
             if shield == nil && covered {
                 let cover = UIWindow(windowScene: scene)
                 cover.windowLevel = .alert + 1
@@ -37,7 +63,7 @@ struct WindowPrivacyShield: UIViewRepresentable {
                 shield = cover
             }
             if let shield {
-                let content = LockCover(lock: lock, inactive: inactive)
+                let content = LockCover(lock: lock, inactive: inactive || suspended)
                 if let host = shield.rootViewController as? UIHostingController<LockCover> { host.rootView = content }
                 else { shield.rootViewController = UIHostingController(rootView: content) }
                 shield.isHidden = !covered
@@ -47,6 +73,7 @@ struct WindowPrivacyShield: UIViewRepresentable {
         }
         func dismiss() {
             shield?.isHidden = true; shield = nil
+            for token in observers { NotificationCenter.default.removeObserver(token) }; observers = []
             original?.isUserInteractionEnabled = true; original?.accessibilityElementsHidden = false
         }
     }
@@ -68,5 +95,6 @@ private struct LockCover: View {
             }.padding(28)
         }
         .task(id: inactive) { if !inactive && !lock.unlocked { _ = await lock.authenticate() } }
+        .tint(Theme.green)
     }
 }

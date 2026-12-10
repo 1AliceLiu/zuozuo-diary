@@ -33,6 +33,7 @@ final class NotificationTests: XCTestCase {
         for id in fake.requests.keys.filter({ $0.hasPrefix("diary-reminder-") }) { fake.requests.removeValue(forKey: id) }
         await service.synchronize(snapshot); XCTAssertEqual(fake.addCount, 1)
         XCTAssertNotNil(fake.requests["diary-test"])
+        service.resetHistory(); await service.synchronize(snapshot); XCTAssertEqual(fake.addCount, 2)
     }
     @MainActor func testNewerSnapshotWinsWhenOldAddFinishesLate() async {
         let suite = "notifications-" + UUID().uuidString; let preferences = UserDefaults(suiteName: suite)!

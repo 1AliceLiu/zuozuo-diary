@@ -67,6 +67,7 @@ ios/App/Views/ReportsView.swift
 ios/App/Views/RootView.swift
 ios/App/Views/TodayView.swift
 ios/App/ZuozuoDiaryApp.swift
+ios/AppTests/AppLockTests.swift
 ios/AppTests/IOSIntegrationTests.swift
 ios/AppTests/NotificationTests.swift
 ios/Package.swift

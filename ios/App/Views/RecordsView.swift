@@ -17,6 +17,7 @@ struct RecordsView: View {
         DiaryReports.filter(store.data, petID: store.petID, type: type, query: query, from: DiaryDate.parseDay(from), to: DiaryDate.parseDay(to))
     }
     var body: some View {
+        let entries = self.entries
         Group {
             if store.pet == nil { EmptyPet() }
             else {

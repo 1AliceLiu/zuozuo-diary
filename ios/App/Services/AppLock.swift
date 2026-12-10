@@ -4,21 +4,39 @@ import Foundation
 
 @Observable @MainActor
 final class AppLock {
-    var enabled = UserDefaults.standard.bool(forKey: "appLock")
-    var unlocked = !UserDefaults.standard.bool(forKey: "appLock")
+    var enabled: Bool
+    var unlocked: Bool
     var authenticating = false
     var message = ""
+    private let preferences: UserDefaults
+    private let evaluation: (() async throws -> Bool)?
+    private var generation = 0
+    private var context: LAContext?
+    init(preferences: UserDefaults = .standard, evaluation: (() async throws -> Bool)? = nil) {
+        self.preferences = preferences; self.evaluation = evaluation
+        enabled = preferences.bool(forKey: "appLock"); unlocked = !enabled
+    }
     func authenticate() async -> Bool {
         guard !authenticating else { return false }
         authenticating = true; defer { authenticating = false }
-        let context = LAContext()
+        let ticket = generation
         do {
-            let success = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "解锁你的宠物照护记录")
+            let success: Bool
+            if let evaluation { success = try await evaluation() }
+            else {
+                let context = LAContext(); self.context = context
+                success = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "解锁你的宠物照护记录")
+            }
+            guard ticket == generation else { return false }
             unlocked = success; message = ""; return success
-        } catch { message = error.localizedDescription; return false }
+        } catch { if ticket == generation { message = error.localizedDescription }; return false }
     }
     func setEnabled(_ value: Bool) async {
-        if await authenticate() { enabled = value; UserDefaults.standard.set(value, forKey: "appLock"); unlocked = true }
+        if await authenticate() { enabled = value; preferences.set(value, forKey: "appLock"); unlocked = true }
     }
-    func lock() { if enabled && !authenticating { unlocked = false } }
+    func lock(background: Bool = false) {
+        guard enabled && (background || !authenticating) else { return }
+        unlocked = false
+        if background { generation += 1; context?.invalidate() }
+    }
 }

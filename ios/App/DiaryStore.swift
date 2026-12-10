@@ -85,6 +85,7 @@ final class DiaryStore {
         busy = true; defer { busy = false }
         data = try await repository.restore(data: backup.data, stagedPhotos: backup.photos)
         loadError = nil; selectValidPet(); backup.discard()
+        notifications.resetHistory()
         await notifications.synchronize(data)
     }
     func photoURL(_ name: String) -> URL? {

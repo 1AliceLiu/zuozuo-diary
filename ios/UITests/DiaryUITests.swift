@@ -38,4 +38,30 @@ final class DiaryUITests: XCTestCase {
         XCTAssertFalse(app.textFields["weight-value"].isHittable)
         shot(app, "locked-editor")
     }
+    @MainActor func testRemovingFocusedFoodDoesNotChangeOtherRows() {
+        let app = launch(demo: true); XCTAssertTrue(app.buttons["quick-饮食"].waitForExistence(timeout: 15)); app.buttons["quick-饮食"].tap()
+        let names = app.textFields.matching(identifier: "food-name")
+        let amounts = app.textFields.matching(identifier: "food-amount")
+        for i in 0..<3 {
+            if i > 0 {
+                let add = app.buttons["添加一种食物"]
+                for _ in 0..<10 where !add.isHittable { app.swipeUp() }
+                XCTAssertTrue(add.isHittable); add.tap()
+            }
+            let name = names.element(boundBy: i)
+            for _ in 0..<5 where !name.isHittable { app.swipeDown() }
+            for _ in 0..<10 where !name.isHittable { app.swipeUp() }
+            XCTAssertTrue(name.isHittable); name.tap(); name.typeText(["Alpha", "Beta", "Gamma"][i])
+            let amount = amounts.element(boundBy: i); amount.tap(); amount.typeText(String(i + 1))
+        }
+        names.element(boundBy: 2).tap()
+        let firstRemove = app.buttons.matching(identifier: "remove-food").element(boundBy: 0)
+        for _ in 0..<12 where !firstRemove.isHittable { app.swipeDown() }
+        XCTAssertTrue(firstRemove.isHittable); firstRemove.tap()
+        let lastName = names.element(boundBy: 1)
+        for _ in 0..<10 where !lastName.isHittable { app.swipeUp() }
+        lastName.tap(); lastName.typeText("Tail")
+        app.buttons["save-entry"].tap()
+        XCTAssertTrue(app.staticTexts["饮食 · Beta 2克、GammaTail 3克"].waitForExistence(timeout: 10))
+    }
 }

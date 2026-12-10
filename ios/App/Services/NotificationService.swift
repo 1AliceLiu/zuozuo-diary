@@ -30,6 +30,7 @@ final class NotificationService {
         try await center.requestAuthorization(options: [.alert, .sound, .badge])
     }
     func status() async -> UNAuthorizationStatus { await center.notificationSettings().authorizationStatus }
+    func resetHistory() { preferences.removeObject(forKey: "scheduledReminderOccurrences") }
     func synchronize(_ data: DiaryData) async {
         queued = data
         guard !syncing else { return }
