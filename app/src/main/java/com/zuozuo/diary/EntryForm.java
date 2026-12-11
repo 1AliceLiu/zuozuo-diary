@@ -16,7 +16,7 @@ public final class EntryForm extends LockedActivity {
     final Map<String,EditText> fields=new LinkedHashMap<>(); final Map<String,Spinner> choices=new LinkedHashMap<>();
     final List<FoodRow> foodRows=new ArrayList<>(); CheckBox remember; boolean editing, returningPicker;
     String nextDate=""; Button nextButton; boolean rememberFood;
-    static class FoodRow { EditText name,amount,leftover,energy,portion; Spinner category,unit,energyUnit; TextView calories; LinearLayout portionBox; }
+    static class FoodRow { Models.Food source; EditText name,amount,leftover; Spinner category,unit; }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         try {
@@ -34,15 +34,17 @@ public final class EntryForm extends LockedActivity {
     }
     void render() {
         fields.clear(); choices.clear(); foodRows.clear(); LinearLayout root=Ui.shell(this); content=Ui.scroll(root,true);
-        Ui.action(content,"‹ 返回",false,()->confirmExit()); Ui.heading(content,(editing?"编辑":"记录")+entry.type);
+        LinearLayout header=Ui.row(this); content.addView(header); header.addView(Ui.button(this,"‹ 返回",false,()->confirmExit()));
+        TextView title=Ui.heading(header,(editing?"编辑":"记录")+entry.type); title.setPadding(Ui.dp(this,12),0,0,0);
+        android.graphics.drawable.Drawable titleIcon=getDrawable(Ui.recordIcon(entry.type)).mutate(); titleIcon.setTint(title.getCurrentTextColor()); titleIcon.setBounds(0,0,Ui.dp(this,22),Ui.dp(this,22)); title.setCompoundDrawablePadding(Ui.dp(this,8)); title.setCompoundDrawablesRelative(null,null,titleIcon,null);
         String[] names=new String[data.pets.size()]; String chosen=""; for(int i=0;i<names.length;i++) { names[i]=data.pets.get(i).name; if(data.pets.get(i).id.equals(entry.petId)) chosen=names[i]; }
-        pets=Ui.select(content,"记录属于哪只宠物",names,chosen); for(int i=0;i<data.pets.size();i++) if(data.pets.get(i).id.equals(entry.petId)) pets.setSelection(i);
-        Button time=Ui.button(this,(entry.type.equals("饮食")?"投放时间  ":"记录时间  ")+entry.at.replace('T',' '),false,()->Ui.dateTime(this,entry.at,value->{entry.at=value; capture(); render();})); content.addView(time); Ui.gap(content,8);
+        pets=formSelect(content,"记录属于哪只宠物",names,chosen); for(int i=0;i<data.pets.size();i++) if(data.pets.get(i).id.equals(entry.petId)) pets.setSelection(i);
+        Ui.label(content,entry.type.equals("饮食")?"投放时间":"记录时间");
+        Button time=Ui.button(this,entry.at.replace('T',' '),false,()->Ui.dateTime(this,entry.at,value->{entry.at=value; capture(); render();})); time.setTextSize(18); content.addView(time); formLabel(content,time); Ui.gap(content,8);
         if(entry.type.equals("饮食")) {
-            content.addView(Ui.text(this,"同一餐的食物共用上方投放时间；不同时投放请分条记录。已吃量＝投喂量－剩余量，热量按实际吃下的克数计算。",14,Ui.muted(this)));
-            for(Models.Food f:entry.foods) addFoodRow(f);
-            Ui.action(content,"＋ 添加一种食物",false,()->{capture(); entry.foods.add(new Models.Food()); render();});
-            Ui.action(content,"从常用食物选择",false,()->choosePreset());
+            LinearLayout foods=Ui.card(content);
+            for(Models.Food f:entry.foods) addFoodRow(foods,f);
+            formActions(foods,"选择常用食物",()->choosePreset(),"＋ 添加食物",()->{capture(); entry.foods.add(new Models.Food()); render();});
             remember=new CheckBox(this); remember.setText("保存为这只宠物的常用食物"); remember.setChecked(rememberFood); content.addView(remember);
         } else if(entry.type.equals("驱虫")) {
             select("驱虫类型",new String[]{"体内", "体外", "内外同驱"},"体外"); input("产品",false); input("使用情况",false); nextReminder("下次驱虫提醒（可选）");
@@ -57,44 +59,70 @@ public final class EntryForm extends LockedActivity {
             select("精神",new String[]{"未观察","正常","活跃","没精神"},"未观察");
             select("排便",new String[]{"未观察","正常","偏软","稀便","偏硬","其他"},"未观察");
         }
-        note=Ui.note(content,"备注（可选）",entry.note); Ui.heading(content,"照片与检查单");
+        note=formNote(content,"备注（可选）",entry.note); Ui.heading(content,"照片与检查单");
         for(String name:new ArrayList<>(entry.photos)) {
             LinearLayout row=Ui.row(this); ImageView thumb=new ImageView(this); Bitmap bitmap=thumbnail(new File(Store.media(this),name),240); thumb.setImageBitmap(bitmap); thumb.setScaleType(ImageView.ScaleType.CENTER_CROP); thumb.setContentDescription("查看附件照片"); thumb.setOnClickListener(v->showPhoto(this,name)); row.addView(thumb,new LinearLayout.LayoutParams(Ui.dp(this,76),Ui.dp(this,76)));
             Button remove=Ui.button(this,"移除照片",false,()->{capture(); entry.photos.remove(name); render();}); row.addView(remove); content.addView(row); Ui.gap(content,8);
         }
-        Ui.action(content,"＋ 选择照片 / 检查单图片",false,()->{capture(); if(entry.photos.size()>=12) {Ui.toast(this,"每条记录最多 12 张照片");return;} Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE); returningPicker=true; startActivityForResult(i,100);});
+        content.addView(Ui.button(this,"＋ 添加照片 / 检查单",false,()->{capture(); if(entry.photos.size()>=12) {Ui.toast(this,"每条记录最多 12 张照片");return;} Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE); returningPicker=true; startActivityForResult(i,100);}),new LinearLayout.LayoutParams(-2,-2));
         LinearLayout footer=Ui.column(this); footer.setPadding(Ui.dp(this,20),Ui.dp(this,8),Ui.dp(this,20),Ui.dp(this,12)); Ui.action(footer,"保存记录",true,()->save()); root.addView(footer);
     }
-    void input(String key,boolean numeric) { fields.put(key,Ui.input(content,key+((key.equals("费用")||key.equals("医院"))?"（可选）":""),entry.get(key),numeric)); }
-    void multiline(String key) { fields.put(key,Ui.note(content,key+"（可选）",entry.get(key))); }
-    void select(String key,String[] values,String fallback) { choices.put(key,Ui.select(content,key,values,entry.get(key).isEmpty()?fallback:entry.get(key))); }
+    void input(String key,boolean numeric) { fields.put(key,formInput(content,key+((key.equals("费用")||key.equals("医院"))?"（可选）":""),entry.get(key),numeric)); }
+    void multiline(String key) { fields.put(key,formNote(content,key+"（可选）",entry.get(key))); }
+    void select(String key,String[] values,String fallback) { choices.put(key,formSelect(content,key,values,entry.get(key).isEmpty()?fallback:entry.get(key))); }
     void nextReminder(String text) {
-        nextButton=Ui.button(this,nextDate.isEmpty()?text:nextDate.replace('T',' '),false,()->Ui.dateTime(this,nextDate.isEmpty()?LocalDate.now().plusMonths(1).atTime(9,0).toString():nextDate,v->{nextDate=v; nextButton.setText(v.replace('T',' '));}));
-        content.addView(nextButton); Ui.action(content,"清除本次新增提醒",false,()->{nextDate=""; nextButton.setText(text);});
+        Ui.label(content,text); LinearLayout row=Ui.row(this); content.addView(row);
+        nextButton=Ui.button(this,nextDate.isEmpty()?"选择时间":nextDate.replace('T',' '),false,()->Ui.dateTime(this,nextDate.isEmpty()?LocalDate.now().plusMonths(1).atTime(9,0).toString():nextDate,v->{nextDate=v; nextButton.setText(v.replace('T',' '));}));
+        nextButton.setTextSize(18); row.addView(nextButton,new LinearLayout.LayoutParams(0,-2,1)); formLabel(content,nextButton);
+        Button clear=Ui.button(this,"清除",false,()->{nextDate=""; nextButton.setText("选择时间");}); clear.setContentDescription("清除本次新增提醒");
+        LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(-2,-2); right.leftMargin=Ui.dp(this,8); row.addView(clear,right);
     }
-    void addFoodRow(Models.Food f) {
-        LinearLayout card=Ui.card(content); Ui.label(card,"食物 "+(foodRows.size()+1)); FoodRow r=new FoodRow();
-        r.name=Ui.input(card,"食物名称 / 品牌",f.name,false); r.category=Ui.select(card,"分类",Models.CATEGORIES,f.category);
-        r.amount=Ui.input(card,"投喂量",f.amount,true); r.unit=Ui.select(card,"单位",Models.UNITS,f.unit); r.leftover=Ui.input(card,"剩余量（可选，同一单位）",f.leftover,true); foodRows.add(r);
-        Ui.action(card,"全部吃完（剩余量填 0）",false,()->r.leftover.setText("0"));
-        r.energy=Ui.input(card,"包装热量（可选）",f.energy,true); r.energyUnit=Ui.select(card,"热量单位",Models.ENERGY_UNITS,f.energyUnit);
-        r.portionBox=Ui.column(this); card.addView(r.portionBox); r.portion=Ui.input(r.portionBox,"每份净重（克）",f.portionGrams,true);
-        card.addView(Ui.text(this,"按手中包装的代谢能填写，注意地区和口味。每份净重仅用于包装热量换算；罐、袋等投喂量需改用实际克数。",13,Ui.muted(this)));
-        r.calories=Ui.text(this,"",16,Ui.green(this)); r.calories.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);card.addView(r.calories);
-        android.text.TextWatcher watcher=new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){} public void onTextChanged(CharSequence s,int start,int before,int count){} public void afterTextChanged(android.text.Editable s){preview(r);}};
-        for(EditText input:new EditText[]{r.amount,r.leftover,r.energy,r.portion})input.addTextChangedListener(watcher);
-        android.widget.AdapterView.OnItemSelectedListener selected=new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){} public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int pos,long id){preview(r);}};
-        r.unit.setOnItemSelectedListener(selected);r.energyUnit.setOnItemSelectedListener(selected);preview(r);
-        Ui.action(card,"移除此食物",false,()->{capture(); entry.foods.remove(f); render();});
+    void addFoodRow(LinearLayout foods,Models.Food f) {
+        LinearLayout card=Ui.column(this); foods.addView(card); Ui.heading(card,"食物 "+(foodRows.size()+1)); FoodRow r=new FoodRow(); r.source=f;
+        r.name=formInput(card,"食物名称 / 品牌",f.name,false); r.category=formSelect(card,"分类",Models.CATEGORIES,f.category);
+        r.amount=formInput(card,"投喂量",f.amount,true); r.unit=formSelect(card,"单位",Models.UNITS,f.unit); r.leftover=formInput(card,"剩余量（可选，同一单位）",f.leftover,true); foodRows.add(r);
+        formActions(card,"全部吃完",()->r.leftover.setText("0"),"移除此食物",()->{capture(); entry.foods.remove(f); render();});
+        Ui.gap(card,4);
+    }
+    void formActions(LinearLayout parent,String first,Runnable firstAction,String second,Runnable secondAction) {
+        LinearLayout row=Ui.row(this); LinearLayout.LayoutParams spacing=new LinearLayout.LayoutParams(-1,-2); spacing.topMargin=Ui.dp(this,8); parent.addView(row,spacing);
+        row.addView(Ui.button(this,first,false,firstAction),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(0,-2,1); right.leftMargin=Ui.dp(this,8); row.addView(Ui.button(this,second,false,secondAction),right);
+    }
+    void formLabel(LinearLayout parent,android.view.View input) {
+        TextView label=(TextView)parent.getChildAt(parent.getChildCount()-2); label.setTextSize(13); label.setTextColor(Ui.ink(this)); label.setTypeface(null,Typeface.BOLD);
+        if(input.getId()==android.view.View.NO_ID)input.setId(android.view.View.generateViewId()); label.setLabelFor(input.getId());
+    }
+    android.graphics.drawable.StateListDrawable formBackground() {
+        android.graphics.drawable.GradientDrawable normal=Ui.shape(this,Ui.bg(this),10), focused=Ui.shape(this,Ui.bg(this),10);
+        normal.setStroke(Ui.dp(this,1),Ui.muted(this)); focused.setStroke(Ui.dp(this,2),Ui.green(this));
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused},focused); states.addState(new int[]{android.R.attr.state_pressed},focused); states.addState(new int[]{},normal); return states;
+    }
+    EditText formInput(LinearLayout parent,String label,String value,boolean numeric) {
+        return styleInput(parent,Ui.input(parent,label,value,numeric));
+    }
+    EditText formNote(LinearLayout parent,String label,String value) {
+        EditText input=styleInput(parent,Ui.note(parent,label,value)); input.setHint(""); return input;
+    }
+    EditText styleInput(LinearLayout parent,EditText input) {
+        formLabel(parent,input); input.setTextSize(18); input.setTextColor(Ui.ink(this)); input.setHintTextColor(Ui.muted(this));
+        input.setBackgroundTintList(null); input.setBackground(formBackground()); input.setPadding(Ui.dp(this,12),Ui.dp(this,12),Ui.dp(this,12),Ui.dp(this,12)); return input;
+    }
+    Spinner formSelect(LinearLayout parent,String label,String[] options,String selected) {
+        Spinner spinner=Ui.select(parent,label,options,selected); formLabel(parent,spinner);
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,options){
+            @Override public android.view.View getView(int position,android.view.View view,android.view.ViewGroup group){TextView text=(TextView)super.getView(position,view,group);text.setTextSize(18);text.setTextColor(Ui.ink(EntryForm.this));return text;}
+            @Override public android.view.View getDropDownView(int position,android.view.View view,android.view.ViewGroup group){TextView text=(TextView)super.getDropDownView(position,view,group);text.setTextSize(18);text.setTextColor(Ui.ink(EntryForm.this));return text;}
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); spinner.setAdapter(adapter);
+        for(int i=0;i<options.length;i++)if(options[i].equals(selected))spinner.setSelection(i);
+        parent.removeView(spinner); FrameLayout box=new FrameLayout(this); box.setBackground(formBackground()); box.setAddStatesFromChildren(true); box.setPadding(Ui.dp(this,8),0,Ui.dp(this,8),0);
+        box.addView(spinner,new FrameLayout.LayoutParams(-1,-2)); parent.addView(box,new LinearLayout.LayoutParams(-1,-2)); return spinner;
     }
     Models.Food readRow(FoodRow r) {
-        Models.Food f=new Models.Food();f.name=Ui.value(r.name);f.category=Ui.selected(r.category);f.unit=Ui.selected(r.unit);f.amount=Ui.value(r.amount);f.leftover=Ui.value(r.leftover);
-        f.energy=Ui.value(r.energy);f.energyUnit=Ui.selected(r.energyUnit);f.portionGrams=Ui.value(r.portion);return f;
-    }
-    void preview(FoodRow r) {
-        Models.Food f=readRow(r);r.portionBox.setVisibility(f.energyUnit.equals("kcal/份")?android.view.View.VISIBLE:android.view.View.GONE);
-        try { if(f.amount.isEmpty())r.calories.setText("填写投喂量后显示已吃量与卡路里");else {if(f.name.isEmpty())f.name="食物";Models.food(f);r.calories.setText(Models.calorieText(f));} }
-        catch(IllegalArgumentException e){r.calories.setText(e.getMessage());}
+        Models.Food f=new Models.Food();Models.copyFood(r.source,f);
+        f.name=Ui.value(r.name);f.category=Ui.selected(r.category);f.unit=Ui.selected(r.unit);f.amount=Ui.value(r.amount);f.leftover=Ui.value(r.leftover);return f;
     }
     void capture() {
         if(remember!=null)rememberFood=remember.isChecked();

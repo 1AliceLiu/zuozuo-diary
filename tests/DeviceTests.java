@@ -40,23 +40,138 @@ public final class DeviceTests extends Instrumentation {
         calorieTests(c);
         weeklyEnergyTests(c);
         reportChartTests(c);
+        foodFormTests(c);
+    }
+    void foodFormTests(Context isolated) throws Exception {
+        Models.Data original=Store.load(getTargetContext());String before=Store.encode(original);
+        check(!original.pets.isEmpty(),"food form test requires an existing emulator pet");
+        Models.Data demo=new Models.Data();Models.Pet pet=new Models.Pet();pet.name="表单测试";demo.pets.add(pet);
+        Models.Entry entry=new Models.Entry();entry.petId=pet.id;Models.Food food=new Models.Food();food.name="主粮";food.amount="50";food.leftover="10";food.energy="100";food.energyUnit="kcal/份";food.portionGrams="25";entry.foods.add(food);demo.entries.add(entry);
+        EntryForm form=(EntryForm)startActivitySync(new android.content.Intent(getTargetContext(),EntryForm.class).putExtra("entry",Store.entryJson(entry).toString()).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        try {
+            runOnMainSync(()->{form.data=demo;form.render();});waitForIdleSync();
+            EntryForm.FoodRow row=form.foodRows.get(0);
+            android.widget.LinearLayout card=(android.widget.LinearLayout)row.name.getParent();
+            android.view.View choose=findFormView(form.content,"选择常用食物"),add=findFormView(form.content,"＋ 添加食物");
+            android.widget.LinearLayout module=(android.widget.LinearLayout)card.getParent();
+            android.widget.LinearLayout actions=(android.widget.LinearLayout)choose.getParent();
+            check(actions.getParent()==module&&add.getParent()==actions&&actions.indexOfChild(choose)<actions.indexOfChild(add),"common food precedes add inside the food module");
+            check(actions.getOrientation()==android.widget.LinearLayout.HORIZONTAL&&choose.getTop()==add.getTop(),"common and add buttons share one row");
+            android.view.View eaten=findFormView(card,"全部吃完"),remove=findFormView(card,"移除此食物");
+            check(eaten.getParent()==remove.getParent()&&eaten.getTop()==remove.getTop(),"all-eaten and remove buttons share one row");
+            check(form.note.getHint().length()==0&&findFormView(form.content,"备注（可选）").getLabelFor()==form.note.getId(),"note has one accessible label without a repeated hint");
+            for(String removed:new String[]{"包装热量（可选）","热量单位","每份净重（克）","填写投喂量后显示已吃量与卡路里"})check(findFormView(form.content,removed)==null,"removed food control: "+removed);
+            android.widget.TextView label=(android.widget.TextView)card.getChildAt(card.indexOfChild(row.name)-1);
+            check(label.getTextSize()<row.name.getTextSize()&&label.getTypeface().isBold(),"food labels are smaller and bold");
+            check(row.name.getBackground().isStateful()&&label.getLabelFor()==row.name.getId(),"outlined food input retains focus and accessible label");
+            check(((android.widget.TextView)row.unit.getSelectedView()).getTextSize()==row.amount.getTextSize(),"spinner and typed values share the larger size");
+            runOnMainSync(()->{row.amount.setText("60");findFormView(form.content,"全部吃完").performClick();form.capture();form.render();});waitForIdleSync();
+            food=form.entry.foods.get(0);check(food.amount.equals("60")&&food.leftover.equals("0"),"quantity and all-eaten survive rerender");
+            check(food.energy.equals("100")&&food.energyUnit.equals("kcal/份")&&food.portionGrams.equals("25"),"editing retains hidden legacy energy");
+            runOnMainSync(()->findFormView(form.content,"＋ 添加食物").performClick());waitForIdleSync();
+            check(form.foodRows.size()==2&&form.entry.foods.get(1).energy.isEmpty(),"adding another food does not invent energy");
+            EntryForm.FoodRow second=form.foodRows.get(1);
+            runOnMainSync(()->{second.name.setText("湿粮");second.amount.setText("20");findFormView((android.view.View)second.name.getParent(),"移除此食物").performClick();});waitForIdleSync();
+            check(form.foodRows.size()==1&&form.entry.foods.get(0).amount.equals("60"),"removing another food keeps the first draft");
+            android.os.Bundle state=new android.os.Bundle();runOnMainSync(()->form.onSaveInstanceState(state));
+            Models.Entry restored=Store.readEntry(new org.json.JSONObject(state.getString("draft")));
+            check(restored.foods.get(0).energy.equals("100")&&restored.foods.get(0).amount.equals("60"),"saved activity state retains quantity and legacy energy");
+            demo.entries.set(0,restored);Store.save(isolated,demo);
+            check(Models.kcal(Models.calories(Store.load(isolated).entries.get(0).foods.get(0),true)).equals("240"),"edited legacy calories survive storage");
+            restored.foods.get(0).leftover="61";boolean rejected=false;try{Store.save(isolated,demo);}catch(IllegalArgumentException expected){rejected=true;}
+            check(rejected&&Store.load(isolated).entries.get(0).foods.get(0).leftover.equals("0"),"invalid leftover still rejects save without losing data");
+            File previews=new File(isolated.getExternalFilesDir(null),"record-forms");check(previews.isDirectory()||previews.mkdirs(),"record form preview directory");
+            for(int index=0;index<Models.TYPES.length;index++){
+                String type=Models.TYPES[index];
+                runOnMainSync(()->{
+                    form.entry=new Models.Entry();form.entry.type=type;form.entry.petId=pet.id;
+                    if(type.equals("饮食")){Models.Food item=new Models.Food();item.name="日常主粮";item.amount="50";form.entry.foods.add(item);}
+                    form.editing=false;form.nextDate="";form.nextButton=null;form.remember=null;form.render();
+                    for(Map.Entry<String,android.widget.EditText> field:form.fields.entrySet())field.getValue().setText(field.getKey().equals("费用")?"12.30":field.getKey().equals("体重(kg)")?"4.2":"测试内容");
+                    form.note.setText("测试备注\n第二行内容");form.capture();form.render();
+                });waitForIdleSync();
+                List<android.widget.EditText> inputs=new ArrayList<>(form.fields.values());inputs.add(form.note);
+                for(android.widget.EditText input:inputs){
+                    android.widget.LinearLayout parent=(android.widget.LinearLayout)input.getParent();android.widget.TextView labelView=(android.widget.TextView)parent.getChildAt(parent.indexOfChild(input)-1);
+                    check(labelView.getTextSize()<input.getTextSize()&&labelView.getTypeface().isBold()&&labelView.getLabelFor()==input.getId(),type+" input has smaller linked label");
+                    check(input.getBackground().isStateful(),type+" input has focus styling");
+                }
+                List<android.widget.Spinner> spinners=new ArrayList<>(form.choices.values());spinners.add(form.pets);
+                for(android.widget.Spinner spinner:spinners){
+                    android.view.View box=(android.view.View)spinner.getParent();android.widget.LinearLayout parent=(android.widget.LinearLayout)box.getParent();android.widget.TextView labelView=(android.widget.TextView)parent.getChildAt(parent.indexOfChild(box)-1);
+                    check(((android.widget.TextView)spinner.getSelectedView()).getTextSize()==form.note.getTextSize()&&labelView.getTextSize()<form.note.getTextSize()&&labelView.getLabelFor()==spinner.getId(),type+" selection uses the larger value size");
+                }
+                android.view.View back=findFormView(form.content,"‹ 返回");android.widget.TextView heading=(android.widget.TextView)findFormView(form.content,"记录"+type);
+                check(back.getParent()==heading.getParent()&&back.getWidth()<form.content.getWidth()/2,type+" back button shares the heading row");
+                check(heading.getCompoundDrawablesRelative()[2]!=null,type+" heading includes its trailing icon");
+                android.widget.TextView timeLabel=(android.widget.TextView)findFormView(form.content,type.equals("饮食")?"投放时间":"记录时间");
+                android.widget.TextView time=(android.widget.TextView)findFormView(form.content,form.entry.at.replace('T',' '));
+                check(timeLabel.getTextSize()<time.getTextSize()&&timeLabel.getLabelFor()==time.getId(),type+" date label differs from value size");
+                android.view.View photoButton=findFormView(form.content,"＋ 添加照片 / 检查单");
+                check(photoButton.getWidth()<form.content.getWidth()&&photoButton.getHeight()>=Ui.dp(form,48),type+" photo action is compact and tappable");
+                if(type.equals("驱虫")||type.equals("就医")){
+                    runOnMainSync(()->{form.nextDate=java.time.LocalDate.now().plusDays(1).atTime(9,0).toString();form.render();});waitForIdleSync();
+                    android.view.View clear=findFormView(form.content,"清除");
+                    check(clear.getParent()==form.nextButton.getParent()&&clear.getTop()==form.nextButton.getTop(),type+" reminder controls share a row");
+                    runOnMainSync(clear::performClick);check(form.nextDate.isEmpty()&&form.nextButton.getText().toString().equals("选择时间"),type+" clear reminder still works");
+                }
+                android.os.Bundle draft=new android.os.Bundle();runOnMainSync(()->form.onSaveInstanceState(draft));Models.Entry restoredForm=Store.readEntry(new org.json.JSONObject(draft.getString("draft")));
+                check(restoredForm.note.equals("测试备注\n第二行内容")&&restoredForm.details.equals(form.entry.details),type+" multiline input and fields survive saved state");
+                waitForIdleSync();Thread.sleep(200);android.graphics.Bitmap screenshot=getUiAutomation().takeScreenshot();check(screenshot!=null,type+" screenshot available");
+                try(OutputStream out=new FileOutputStream(new File(previews,"form-"+index+".png"))){screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{screenshot.recycle();}
+            }
+        } finally { runOnMainSync(form::finish); }
+        check(Store.encode(Store.load(getTargetContext())).equals(before),"form tests leave user diary untouched");
+    }
+    android.view.View findFormView(android.view.View view,String text) {
+        if(view instanceof android.widget.TextView&&((android.widget.TextView)view).getText().toString().equals(text))return view;
+        if(view instanceof android.view.ViewGroup){android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++){android.view.View found=findFormView(group.getChildAt(i),text);if(found!=null)return found;}}return null;
     }
     void reportChartTests(Context c) throws Exception {
-        java.time.LocalDate start=java.time.LocalDate.parse("2028-02-01"),end=start.withDayOfMonth(29);
+        java.time.LocalDate start=java.time.LocalDate.parse("2028-01-01"),end=java.time.LocalDate.parse("2028-12-31");
         Reports.WeightSeries series=new Reports.WeightSeries(start,end);
         for(String[] weights:new String[][]{new String[]{},new String[]{"3"},new String[]{"3","3"},new String[]{"3","3.2","2.8"}}){
             series.entries.clear();for(int i=0;i<weights.length;i++){Models.Entry e=new Models.Entry();e.at=start.plusDays(i*7).atTime(9,0).toString();e.details.put("体重(kg)",weights[i]);series.entries.add(e);}
             android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(360,180,android.graphics.Bitmap.Config.ARGB_8888);android.graphics.Canvas canvas=new android.graphics.Canvas(bitmap);canvas.drawColor(android.graphics.Color.WHITE);
             ReportView.WeightChart.drawPlot(canvas,360,180,series,0xff647267,0xff27634e);int green=0;for(int y=0;y<180;y++)for(int x=0;x<360;x++)if(bitmap.getPixel(x,y)==0xff27634e)green++;
             check(weights.length==0?green==0:green>0,"weight plot renders empty, single, flat or varying samples correctly");bitmap.recycle();
+            runOnMainSync(()->{
+                android.widget.TextView detail=new android.widget.TextView(getTargetContext());detail.setVisibility(android.view.View.GONE);
+                ReportView.WeightChart chart=new ReportView.WeightChart(getTargetContext(),series,detail);float density=chart.getResources().getDisplayMetrics().density;chart.layout(0,0,Ui.dp(c,360),Ui.dp(c,180));
+                check(chart.selected==-1&&detail.getVisibility()==android.view.View.GONE,"chart starts with no selected detail");
+                if(weights.length==0){check(chart.hitPoint(0,0)==-1&&!chart.performClick(),"empty chart has no selectable points");return;}
+                ReportView.WeightChart.Plot plot=new ReportView.WeightChart.Plot(chart.getWidth()/density,chart.getHeight()/density,series);
+                float x=plot.points[0].x*density,y=plot.points[0].y*density;
+                check(chart.hitPoint(x,y)==0&&chart.hitPoint(0,0)==-1,"hit testing uses screen density and ignores empty space");
+                chartTouch(chart,android.view.MotionEvent.ACTION_DOWN,x,y);chartTouch(chart,android.view.MotionEvent.ACTION_UP,x,y);
+                check(chart.selected==0&&detail.getVisibility()==android.view.View.VISIBLE&&detail.getText().toString().equals("称重时间：2028-01-01 09:00\n重量：3 kg"),"point tap reveals exact weighing time and weight");
+                if(weights.length>1){
+                    chart.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,null);
+                    check(chart.selected==1&&chart.getContentDescription().toString().contains(series.entries.get(1).at.replace('T',' ')),"accessible next point updates selection and description");
+                    chartTouch(chart,android.view.MotionEvent.ACTION_DOWN,x,y);chartTouch(chart,android.view.MotionEvent.ACTION_MOVE,x,y+Ui.dp(c,60));chartTouch(chart,android.view.MotionEvent.ACTION_UP,x,y+Ui.dp(c,60));
+                    check(chart.selected==1,"scroll gesture does not change selected point");
+                }
+            });
         }
+        android.graphics.Bitmap plain=android.graphics.Bitmap.createBitmap(360,180,android.graphics.Bitmap.Config.ARGB_8888),selected=android.graphics.Bitmap.createBitmap(360,180,android.graphics.Bitmap.Config.ARGB_8888);
+        ReportView.WeightChart.drawPlot(new android.graphics.Canvas(plain),360,180,series,0xff647267,0xff27634e);
+        ReportView.WeightChart.drawPlot(new android.graphics.Canvas(selected),360,180,series,0xff647267,0xff27634e,1);
+        int enlarged=0;for(int y=0;y<180;y++)for(int x=0;x<360;x++)if(selected.getPixel(x,y)==0xff27634e&&plain.getPixel(x,y)!=0xff27634e)enlarged++;
+        check(enlarged>50,"selected chart point is visibly enlarged");plain.recycle();selected.recycle();
+        Models.Entry duplicate=new Models.Entry();duplicate.at=series.entries.get(0).at;duplicate.details.put("体重(kg)","3");series.entries.add(duplicate);
+        runOnMainSync(()->{
+            ReportView.WeightChart chart=new ReportView.WeightChart(getTargetContext(),series,new android.widget.TextView(getTargetContext()));chart.layout(0,0,Ui.dp(c,360),Ui.dp(c,180));float density=chart.getResources().getDisplayMetrics().density;
+            android.graphics.PointF point=new ReportView.WeightChart.Plot(chart.getWidth()/density,chart.getHeight()/density,series).points[0];chart.selectPoint(0);
+            check(chart.hitPoint(point.x*density,point.y*density)==3,"overlapping records can be selected by repeated taps");
+        });
         Reports.WeightSeries year=new Reports.WeightSeries(java.time.LocalDate.parse("2028-01-01"),java.time.LocalDate.parse("2028-12-31"));year.entries.addAll(series.entries);
-        File file=new File(c.getCacheDir(),"weight-charts.pdf");try(OutputStream out=new FileOutputStream(file)){PdfExport.write(Arrays.asList("体重图表测试"),out,Arrays.asList(series,year));}
+        File file=new File(c.getCacheDir(),"weight-charts.pdf");try(OutputStream out=new FileOutputStream(file)){PdfExport.write(Arrays.asList("体重图表测试"),out,Collections.singletonList(year));}
         try(android.os.ParcelFileDescriptor fd=android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);android.graphics.pdf.PdfRenderer renderer=new android.graphics.pdf.PdfRenderer(fd)){
-            check(renderer.getPageCount()==2,"PDF includes the monthly and annual weight chart page");
+            check(renderer.getPageCount()==2,"PDF includes one annual weight chart page");
             try(android.graphics.pdf.PdfRenderer.Page page=renderer.openPage(1)){android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888);page.render(image,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);check(image.getWidth()==595,"PDF chart page renders for preview");image.recycle();}
         }
     }
+    void chartTouch(ReportView.WeightChart chart,int action,float x,float y){android.view.MotionEvent event=android.view.MotionEvent.obtain(0,10,action,x,y,0);try{chart.onTouchEvent(event);}finally{event.recycle();}}
     void calorieTests(Context c) throws Exception {
         Models.Data d=new Models.Data();Models.Pet p=new Models.Pet();p.name="热量测试";d.pets.add(p);
         Models.Entry e=new Models.Entry();e.petId=p.id;e.at="2026-11-16T08:30";

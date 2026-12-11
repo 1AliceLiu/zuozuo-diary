@@ -42,6 +42,15 @@ public final class Ui {
     public static void action(LinearLayout l,String title,boolean primary,Runnable action) {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(l.getContext(),8); l.addView(button(l.getContext(),title,primary,action),p);
     }
+    public static int recordIcon(String type) {
+        int index=java.util.Arrays.asList(Models.TYPES).indexOf(type); Models.require(index>=0,"不支持的记录类型");
+        return new int[]{R.drawable.ic_record_food,R.drawable.ic_record_deworm,R.drawable.ic_record_vet,R.drawable.ic_record_medicine,R.drawable.ic_record_weight,R.drawable.ic_record_status}[index];
+    }
+    public static Button iconButton(Context c,String title,int drawable,boolean primary,Runnable action) {
+        Button button=button(c,title,primary,action); Drawable icon=c.getDrawable(drawable).mutate(); icon.setTint(button.getCurrentTextColor()); icon.setBounds(0,0,dp(c,20),dp(c,20));
+        boolean prefix=title.startsWith("＋ "); android.text.SpannableString label=new android.text.SpannableString(prefix?title:title+"  ");int start=prefix?0:label.length()-1;
+        label.setSpan(new android.text.style.ImageSpan(icon,android.text.style.ImageSpan.ALIGN_BOTTOM),start,start+1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);button.setText(label);button.setContentDescription(prefix?title.substring(2):title);return button;
+    }
     public static LinearLayout navigationItem(Context c,String title,int drawable,boolean active,Runnable action) {
         LinearLayout item=column(c);item.setGravity(Gravity.CENTER);item.setMinimumHeight(dp(c,64));item.setPadding(0,dp(c,4),0,dp(c,4));
         ImageView icon=new ImageView(c);icon.setImageResource(drawable);icon.setColorFilter(active?green(c):muted(c));icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);icon.setPadding(dp(c,16),dp(c,4),dp(c,16),dp(c,4));icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

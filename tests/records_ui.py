@@ -4,7 +4,7 @@ from today_ui import adb, tree, tap, click, OUT
 
 
 def find(text):
-    return next(n for n in tree().iter('node') if n.get('text') == text)
+    return next(n for n in tree().iter('node') if n.get('text', '').strip() == text or n.get('content-desc') == text)
 
 
 def toggle():
@@ -12,7 +12,7 @@ def toggle():
 
 
 def run():
-    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity')
+    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity -f 0x04000000')
     click('记录')
     if any(n.get('text', '').startswith('收起筛选') for n in tree().iter('node')):
         toggle()

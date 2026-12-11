@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · **English**
 
-| Today | Record timeline | Monthly / yearly weight | Pet settings |
+| Today | Record timeline | Yearly weight | Pet settings |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/images/today.png" width="190" alt="Today's feeding summary and quick entries"> | <img src="docs/images/records.png" width="190" alt="Search, filters and a vertical care timeline"> | <img src="docs/images/reports.png" width="190" alt="Independent monthly and yearly weight charts"> | <img src="docs/images/pets.png" width="190" alt="Pet profile and compact settings lists"> |
+| <img src="docs/images/today.png" width="190" alt="Today's feeding summary and quick entries"> | <img src="docs/images/records.png" width="190" alt="Search, filters and a vertical care timeline"> | <img src="docs/images/reports.png" width="190" alt="Yearly weight chart with selectable weigh-ins"> | <img src="docs/images/pets.png" width="190" alt="Pet profile and compact settings lists"> |
 
 > Screenshots use demonstration data, not feeding advice. A fresh installation contains no sample records.
 
@@ -27,7 +27,7 @@ I hope it helps you keep track of everyday life with your pets, too.
 ## Install on Android
 
 1. Open this repository's [Releases page](https://github.com/1AliceLiu/zuozuo-diary/releases/latest).
-2. Under **Assets**, download `zuozuo-diary-1.3.1.apk`. If no APK is available yet, wait for the author's release. **Source code.zip / tar.gz are source archives, not installers.**
+2. Under **Assets**, download `zuozuo-diary-1.3.2.apk`. If no APK is available yet, wait for the author's release. **Source code.zip / tar.gz are source archives, not installers.**
 3. Open the APK in your phone's file manager, allow that file manager to install apps when Android asks, and finish installation.
 4. Open 「左左日记」 and add your first pet from Today / 「今天」. If needed, use Pet / 「宠物」 → Add to home screen / 「添加到手机桌面」.
 
@@ -47,13 +47,13 @@ Restore a backup only when you actually need to: restoring **replaces** the app'
 | --- | --- | --- |
 | Multiple pet profiles | Name, species, breed, sex, birthday, arrival date and neuter status; switch the current pet | Browse each pet's records separately |
 | Feeding records | One time per meal, multiple foods, category, name, amount offered and optional leftovers | Grams, kilograms, millilitres, bags, cans and pieces |
-| Food calories | Enter package energy information in a meal form to see offered and known consumed calories | kcal/kg, kcal/100g, kJ/100g and kcal/serving; missing values are not guessed |
+| Historical food calories | Preserve existing package energy in records and saved foods for reporting | Energy fields have been removed from the meal form; missing values are not guessed |
 | Saved foods | Reuse saved food details or copy the previous meal | Editing a saved food does not rewrite past meals |
 | Everyday care | Deworming, vet visits, medication, weight and observations, with notes and photos | Includes appetite, energy and stool observations |
 | Record timeline | Browse, backdate, edit, delete and inspect entries | Filter by type, date range and keywords |
-| Weight charts | Independently choose a month and a year for two line charts, then inspect the weigh-ins | Empty periods stay empty; one weigh-in is one point |
+| Weight charts | Choose a year; tap a point to enlarge it and show its weighing time and weight | Empty periods stay empty; one weigh-in is one point |
 | Food and health reports | Weekly/monthly queries, food totals by name/category/unit, health events and entered medical costs | Grams and kilograms are combined; cans and other units remain separate; report queries are independent of the charts |
-| PDF reports | Choose whether to include costs and private notes, preview pages, then download that same PDF | Includes the chosen monthly and yearly weight charts, without original photo attachments |
+| PDF reports | Choose whether to include costs and private notes, preview pages, then download that same PDF | Includes the chosen yearly weight chart, without original photo attachments |
 | Full backup and restore | ZIP containing records, saved foods, reminders and photos | Validates imports and confirms replacement; backups are not encrypted |
 | Existing reminders | Review and complete, postpone or skip saved reminders; check notifications and send a test notification | The current UI has no create-reminder entry point; phone background policies affect delivery |
 | Appearance and privacy | Icon navigation, compact settings, system dark mode and text size, optional device-lock authentication | No account or automatic cloud sync |

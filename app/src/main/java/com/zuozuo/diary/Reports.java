@@ -159,7 +159,7 @@ public final class Reports {
         for (Models.Entry e : s.entries) count.put(e.type, count.containsKey(e.type) ? count.get(e.type) + 1 : 1);
         lines.add("【记录摘要】");
         for (Map.Entry<String,Integer> v : count.entrySet()) lines.add(v.getKey() + "：" + v.getValue() + " 条");
-        if (costs) lines.add("已填写医疗费用：¥ " + s.expense.setScale(2).toPlainString());
+        if (costs) lines.add("医疗费用：¥ " + s.expense.setScale(2).toPlainString());
         lines.add("【原始记录】");
         for (Models.Entry e : s.entries) {
             lines.add((e.type.equals("饮食")?"投放时间 ":"")+e.at.replace('T', ' ') + "  " + e.type + " · " + title(e));

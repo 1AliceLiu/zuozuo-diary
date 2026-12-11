@@ -9,7 +9,7 @@ def period():
 
 
 def run():
-    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity')
+    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity -f 0x04000000')
     click('报告')
     tree()
     first = [n.get('text', '') for n in tree().iter('node')]
@@ -19,19 +19,19 @@ def run():
     for step in range(12):
         texts = first if step == 0 else [n.get('text', '') for n in tree().iter('node')]
         for text in texts:
-            key = next((s for s in ('体重变化', '选择月份：', '选择年份：', '每周报告', '饮食汇总', '照护与健康', '健康事件时间线') if text.startswith(s)), None)
+            key = next((s for s in ('体重变化', '选择年份：', '每周报告', '饮食汇总', '照护与健康', '医疗费用', '健康事件时间线') if text.startswith(s)), None)
             if key and key not in order:
                 order.append(key)
         if '健康事件时间线' in texts:
             break
-        adb('shell', 'input swipe 210 780 210 340 200')
-    assert order == ['体重变化', '选择月份：', '选择年份：', '每周报告', '饮食汇总', '照护与健康', '健康事件时间线'], order
+        adb('shell', 'input swipe 415 780 415 340 200')
+    assert order == ['体重变化', '选择年份：', '每周报告', '饮食汇总', '照护与健康', '医疗费用', '健康事件时间线'], order
     tap(seek('每月报告'))
     current = period()
     click('上一期')
     assert period() != current
     texts = [n.get('text', '') for n in tree().iter('node')]
-    assert '每月报告' in texts and '体重变化' not in texts, 'Period query stays in view'
+    assert '每月报告' in texts and any(re.match(r'\d{4}-\d{2}-\d{2} — ', t) for t in texts), 'Period query stays in view'
     click('下一期')
     assert period() == current
     click('选择日期')

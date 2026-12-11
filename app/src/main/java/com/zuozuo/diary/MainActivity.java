@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public final class MainActivity extends LockedActivity {
     static final String SOURCE_URL="https://github.com/1AliceLiu";
     Models.Data data=new Models.Data(); String selectedPet="", filterType="全部", query="", from="", to="";
-    int tab=0,limit=100; boolean ready,monthly,filtersExpanded; LocalDate reportDate=LocalDate.now(); YearMonth weightMonth=YearMonth.now(); int weightYear=LocalDate.now().getYear(); LinearLayout content;
+    int tab=0,limit=100; boolean ready,monthly,filtersExpanded; LocalDate reportDate=LocalDate.now(); int weightYear=LocalDate.now().getYear(); LinearLayout content;
     String pendingPdfFile=""; FileTask fileTask; ProgressDialog progress; AlertDialog restoreDialog; boolean active;
     Bundle formDraft; Runnable captureForm; AlertDialog formDialog;
     @Override public void onCreate(Bundle state) {
@@ -24,7 +24,7 @@ public final class MainActivity extends LockedActivity {
         if(state!=null) { tab=state.getInt("tab"); filterType=state.getString("type","全部"); query=state.getString("query",""); from=state.getString("from",""); to=state.getString("to",""); monthly=state.getBoolean("monthly"); reportDate=LocalDate.parse(state.getString("reportDate",LocalDate.now().toString())); pendingPdfFile=state.getString("pdf",""); formDraft=state.getBundle("form"); }
         fileTask=(FileTask)getFragmentManager().findFragmentByTag("file-task");if(fileTask==null){fileTask=new FileTask();getFragmentManager().beginTransaction().add(fileTask,"file-task").commit();getFragmentManager().executePendingTransactions();}
         filtersExpanded=state!=null&&state.getBoolean("filtersExpanded");
-        if(state!=null){weightMonth=YearMonth.parse(state.getString("weightMonth",YearMonth.now().toString()));weightYear=state.getInt("weightYear",LocalDate.now().getYear());}
+        if(state!=null)weightYear=state.getInt("weightYear",LocalDate.now().getYear());
         reload(); render();
         if(formDraft!=null){Bundle draft=formDraft;new Handler().post(()->{if(isDestroyed()||isFinishing())return;if(draft.getString("kind","").equals("pet"))PetForm.restore(this,draft);else if(draft.getString("kind","").equals("weigh"))ReminderForm.restoreWeight(this,draft);else ReminderForm.restore(this,draft);});}
     }
@@ -68,7 +68,10 @@ public final class MainActivity extends LockedActivity {
         Reports.DailyEnergy energy=Reports.dailyEnergy(data,selectedPet,LocalDate.now());
         String offered=energy.offeredItems==0?"暂无可计算数据":Models.kcal(energy.offered)+" kcal"+(energy.offeredItems<energy.items?"（部分食物）":"");
         card.addView(Ui.text(this,"已记录投喂："+offered,16,Ui.ink(this)));
-        for(int row=0;row<3;row++) {LinearLayout line=Ui.row(this);for(int col=0;col<2;col++){final String type=Models.TYPES[row*2+col];Button b=Ui.button(this,"＋ 记"+type,type.equals("饮食"),()->newEntry(type,null));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(Ui.dp(this,3),Ui.dp(this,4),Ui.dp(this,3),Ui.dp(this,4));line.addView(b,p);}content.addView(line);}
+        for(int row=0;row<3;row++) {LinearLayout line=Ui.row(this);for(int col=0;col<2;col++){
+            final String type=Models.TYPES[row*2+col];Button b=Ui.iconButton(this,"＋ 记"+type,Ui.recordIcon(type),type.equals("饮食"),()->newEntry(type,null));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(Ui.dp(this,3),Ui.dp(this,4),Ui.dp(this,3),Ui.dp(this,4));line.addView(b,p);
+        }content.addView(line);}
         Models.Entry last=null;for(Models.Entry e:selectedEntries())if(e.type.equals("饮食")){last=e;break;}if(last!=null){Models.Entry copy=last;Ui.action(content,"沿用上次饮食",false,()->newEntry("饮食",copy));}
         Ui.heading(content,"今天的记录");for(Models.Entry e:today)entryCard(content,e);if(today.isEmpty())content.addView(Ui.text(this,"未记录不代表没有喂食或照护。",14,Ui.muted(this)));
     }
@@ -83,11 +86,11 @@ public final class MainActivity extends LockedActivity {
         searchRow.addView(search,new LinearLayout.LayoutParams(0,-2,1));
         Runnable runSearch=()->{query=Ui.value(search);limit=100;((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(),0);render();};
         search.setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){runSearch.run();return true;}return false;});
-        searchRow.addView(Ui.button(this,"搜索",false,runSearch));content.addView(searchRow);Ui.gap(content,8);
+        searchRow.addView(Ui.iconButton(this,"搜索",R.drawable.ic_action_search,false,runSearch));content.addView(searchRow);Ui.gap(content,8);
         LinearLayout actions=Ui.row(this);int filters=(filterType.equals("全部")?0:1)+(from.isEmpty()?0:1)+(to.isEmpty()?0:1);
-        Button toggle=Ui.button(this,(filtersExpanded?"收起筛选":"筛选")+(filters==0?"":"（"+filters+"）"),false,()->{query=Ui.value(search);filtersExpanded=!filtersExpanded;render();});
+        Button toggle=Ui.iconButton(this,(filtersExpanded?"收起筛选":"筛选")+(filters==0?"":"（"+filters+"）"),R.drawable.ic_action_filter,false,()->{query=Ui.value(search);filtersExpanded=!filtersExpanded;render();});
         LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,-2,1);left.rightMargin=Ui.dp(this,8);actions.addView(toggle,left);
-        actions.addView(Ui.button(this,"＋ 新增记录",true,()->new AlertDialog.Builder(this).setTitle("记录什么？").setItems(Models.TYPES,(d,i)->newEntry(Models.TYPES[i],null)).show()),new LinearLayout.LayoutParams(0,-2,1));content.addView(actions);
+        actions.addView(Ui.iconButton(this,"＋ 新增记录",R.drawable.ic_nav_records,true,()->new AlertDialog.Builder(this).setTitle("记录什么？").setItems(Models.TYPES,(d,i)->newEntry(Models.TYPES[i],null)).show()),new LinearLayout.LayoutParams(0,-2,1));content.addView(actions);
         if(filtersExpanded){
             String[] types={"全部","饮食","驱虫","就医","用药","体重","状态"};Spinner type=Ui.select(content,"记录类型",types,filterType);
             type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,android.view.View v,int pos,long id){if(!filterType.equals(types[pos])){query=Ui.value(search);filterType=types[pos];limit=100;render();}}});
@@ -167,13 +170,13 @@ public final class MainActivity extends LockedActivity {
         Ui.settingsHeading(content,"应用");LinearLayout app=Ui.settingsGroup(content);
         Ui.settingsItem(app,"添加到手机桌面","",()->{android.content.pm.ShortcutManager manager=getSystemService(android.content.pm.ShortcutManager.class);if(manager.isRequestPinShortcutSupported()){android.content.pm.ShortcutInfo shortcut=new android.content.pm.ShortcutInfo.Builder(this,"open-diary").setShortLabel("左左日记").setLongLabel("左左日记").setIcon(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ic_launcher)).setIntent(new Intent(Intent.ACTION_MAIN).setClass(this,MainActivity.class)).build();manager.requestPinShortcut(shortcut,null);}else Ui.toast(this,"请在手机应用列表中长按左左日记，将图标拖到桌面");});
         Ui.settingsItem(app,"官方 GitHub · 免费下载","github.com/1AliceLiu",()->openSource());
-        content.addView(Ui.text(this,"左左日记 1.3.1 · 外观跟随系统\n记录仅保存在本机，不上传服务器。\n备份含私人记录，请妥善保管。",12,Ui.muted(this)));
+        content.addView(Ui.text(this,"左左日记 1.3.2 · 外观跟随系统\n记录仅保存在本机，不上传服务器。\n备份含私人记录，请妥善保管。",12,Ui.muted(this)));
     }
     void presets() {
         List<Models.Preset> list=new ArrayList<>();for(Models.Preset p:data.presets)if(p.petId.equals(selectedPet))list.add(p);
         if(list.isEmpty()){Ui.toast(this,"记录饮食时勾选“保存为常用食物”即可添加");return;}
         String[] names=new String[list.size()];for(int i=0;i<names.length;i++)names[i]=list.get(i).name+" · "+list.get(i).amount+list.get(i).unit+"\n"+Models.energyLabel(list.get(i));
-        new AlertDialog.Builder(this).setTitle("常用食物 · 点击管理").setItems(names,(d,i)->new AlertDialog.Builder(this).setTitle(names[i]).setMessage("可在下一次饮食记录中修改分量、包装热量，再勾选保存为常用食物。更新或移除常用食物不会改变历史记录。").setNegativeButton("取消",null).setPositiveButton("移除常用",(x,y)->mutate(data->data.presets.removeIf(p->p.id.equals(list.get(i).id)))).show()).show();
+        new AlertDialog.Builder(this).setTitle("常用食物 · 点击管理").setItems(names,(d,i)->new AlertDialog.Builder(this).setTitle(names[i]).setMessage("可在下一次饮食记录中修改名称、分类和分量，再勾选保存为常用食物。更新或移除常用食物不会改变历史记录。").setNegativeButton("取消",null).setPositiveButton("移除常用",(x,y)->mutate(data->data.presets.removeIf(p->p.id.equals(list.get(i).id)))).show()).show();
     }
     void openSource() {
         try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(SOURCE_URL)));}
@@ -201,5 +204,5 @@ public final class MainActivity extends LockedActivity {
         super.onActivityResult(request,result,intent);if(result!=RESULT_OK||intent==null||intent.getData()==null)return;android.net.Uri uri=intent.getData();
         if(request>=201&&request<=203){try{int flags=intent.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);if(flags!=0)getContentResolver().takePersistableUriPermission(uri,flags);}catch(SecurityException ignored){}fileTask.start(request,uri,pendingPdfFile);}
     }
-    @Override public void onSaveInstanceState(Bundle state) {state.putString("weightMonth",weightMonth.toString());state.putInt("weightYear",weightYear);state.putBoolean("filtersExpanded",filtersExpanded);state.putInt("tab",tab);state.putString("type",filterType);state.putString("query",query);state.putString("from",from);state.putString("to",to);state.putBoolean("monthly",monthly);state.putString("reportDate",reportDate.toString());state.putString("pdf",pendingPdfFile);if(captureForm!=null)captureForm.run();if(formDraft!=null)state.putBundle("form",formDraft);super.onSaveInstanceState(state);}
+    @Override public void onSaveInstanceState(Bundle state) {state.putInt("weightYear",weightYear);state.putBoolean("filtersExpanded",filtersExpanded);state.putInt("tab",tab);state.putString("type",filterType);state.putString("query",query);state.putString("from",from);state.putString("to",to);state.putBoolean("monthly",monthly);state.putString("reportDate",reportDate.toString());state.putString("pdf",pendingPdfFile);if(captureForm!=null)captureForm.run();if(formDraft!=null)state.putBundle("form",formDraft);super.onSaveInstanceState(state);}
 }

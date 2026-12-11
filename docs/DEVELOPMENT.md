@@ -41,9 +41,11 @@ python tests/report_order_ui.py
 
 `tests/reports_ui.py` 会检查保存的 PDF，额外使用 PyMuPDF；普通构建和核心测试不需要它。`tests/upgrade_backup.py before` / `after` 通过真实 ZIP 备份比较覆盖安装前后的数据，不要在中间手动增删记录。
 
-`ShowcaseScreenshots` 将演示记录仅放入 Activity 的内存中，生成五张展示图后恢复页面状态，不调用 `Store.save`。图保存在测试模拟器的应用外部文件目录 `showcase/`；维护者检查后复制到 `docs/images/`。演示数据不进入正式 APK。
+`ShowcaseScreenshots` 将演示记录仅放入 Activity 的内存中，生成六张展示图后恢复页面状态，不调用 `Store.save`。图保存在测试模拟器的应用外部文件目录 `showcase/`；维护者检查后复制到 `docs/images/`。演示数据不进入正式 APK。
 
-已验证的 1.3.1 构建有 104 项核心断言，Android 集成测试和演示链接另由设备验证。实体机覆盖仍有限；不要把单一模拟器检查表述为所有机型都通过。
+已验证的 1.3.2 构建有 104 项核心断言，170 项 Android 集成断言，以及年度体重点选和演示链接检查。实体机覆盖仍有限；不要把单一模拟器检查表述为所有机型都通过。
+
+记录表单调整后的 `DeviceTests` 检查六类记录的输入字号、紧凑按钮、标签关联、多行文本和草稿恢复；另检查饮食常用入口顺序、增删食物，以及编辑后保留旧热量数据。模拟器需已有至少一只宠物；测试数据仅存入隔离目录，不保存到用户日记，六类表单截图保存在应用外部文件目录的 `integration-tests/record-forms/`。`calorie_ui.py`、`calorie_draft_ui.py`、`weekly_energy_ui.py` 是旧版界面的历史验证脚本（含已移除的热量输入和目标入口），不适用于当前界面；历史热量的存储、统计和备份由核心及 Android 集成测试覆盖。
 
 ## 许可与协作
 

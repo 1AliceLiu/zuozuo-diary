@@ -13,9 +13,9 @@ def seek(label, prefix=False):
             if text.startswith(label) if prefix else text == label:
                 return node
         if attempt == 0:
-            adb('shell', 'input swipe 210 300 210 850 80')
+            adb('shell', 'input swipe 415 270 415 880 100; input swipe 415 270 415 880 100')
         else:
-            adb('shell', 'input swipe 210 780 210 340 200')
+            adb('shell', 'input swipe 415 780 415 340 200')
     raise AssertionError('Missing control: ' + label)
 
 
@@ -37,7 +37,7 @@ def set_picker(label, value):
 
 
 def run():
-    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity')
+    adb('shell', 'am start -W -n com.zuozuo.diary/.MainActivity -f 0x04000000')
     click('报告')
     first = [n.get('text', '') for n in tree().iter('node')]
     assert '体重变化' in first and ('每周报告' not in first or first.index('体重变化') < first.index('每周报告')), 'Weight charts lead the report'
@@ -51,40 +51,26 @@ def run():
         if current == last:
             break
         last = current
-        adb('shell', 'input swipe 210 780 210 340 200')
+        adb('shell', 'input swipe 415 780 415 340 200')
     text = '\n'.join(seen)
     assert '查看每日目标与热量差额' not in text and '每周投喂趋势' not in text
     assert all(label not in text for label in ('已知摄入热量：', '已知投喂热量：', '摄入热量已计算'))
-    assert '选择月份：' in text and '选择年份：' in text
+    assert '选择月份：' not in text and '选择年份：' in text
+    assert all(label not in text for label in ('以上为投喂量', '仅含就医、用药中已填写的费用', '已填写医疗费用'))
+    assert '医疗费用' in seen and any(t.startswith('¥ ') for t in seen)
     assert all(t in text for t in ('驱虫\n', '就医\n', '用药\n', '状态\n', '健康事件时间线'))
     assert '导出本期 PDF 报告' not in text
-    month_label = seek('选择月份：', True).get('text')
-    year, month = map(int, re.findall(r'\d+', month_label))
     year_label = seek('选择年份：', True).get('text')
-    tap(seek('选择月份：', True))
-    pickers = [n for n in tree().iter('node') if n.get('class') == 'android.widget.NumberPicker']
-    assert len(pickers) == 2
-    set_picker('年份', year - 1)
-    set_picker('月份', 2)
-    click('确定')
-    print('PASS month selection and independent year', flush=True)
-    assert seek('选择月份：', True).get('text') == f'选择月份：{year-1} 年 2 月'
-    assert seek('选择年份：', True).get('text') == year_label
-    tap(seek('选择月份：', True))
-    set_picker('年份', year)
-    set_picker('月份', month)
-    click('确定')
     tap(seek('选择年份：', True))
     assert len([n for n in tree().iter('node') if n.get('class') == 'android.widget.NumberPicker']) == 1
     current_year = int(re.findall(r'\d+', year_label)[0])
     set_picker('年份', current_year - 1)
     click('确定')
-    print('PASS year selection and independent month', flush=True)
     assert seek('选择年份：', True).get('text') == f'选择年份：{current_year-1} 年'
-    assert seek('选择月份：', True).get('text') == month_label
     tap(seek('选择年份：', True))
     set_picker('年份', current_year)
     click('确定')
+    print('PASS annual-only weight selection and concise medical cost section', flush=True)
     tap(seek('预览本期报告'))
     click('预览报告')
     root = ready()
@@ -100,7 +86,7 @@ def run():
     OUT.joinpath('report-weight-preview.png').write_bytes(adb('exec-out', 'screencap', '-p'))
     click('下载 PDF')
     finish_download()
-    print('PASS: compact care, removed sections, month/year selectors, real PDF preview, chart pages and saved PDF')
+    print('PASS: compact care, removed sections, year selector, real PDF preview, chart pages and saved PDF')
 
 
 def finish_download():
@@ -124,9 +110,9 @@ def finish_download():
     import unicodedata
     doc = pymupdf.open(stream=pdf, filetype='pdf')
     pdf_text = unicodedata.normalize('NFKC', ''.join(page.get_text() for page in doc))
-    assert '热量差额' not in pdf_text and '全年体重' in pdf_text and '月体重' in pdf_text
+    assert '热量差额' not in pdf_text and '全年体重' in pdf_text and '月体重' not in pdf_text
     click('关闭预览')
-    print('PASS PDF saved with both chart series and without removed targets', flush=True)
+    print('PASS PDF saved with annual chart and without removed targets', flush=True)
 
 
 if __name__ == '__main__':

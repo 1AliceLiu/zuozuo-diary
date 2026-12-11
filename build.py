@@ -82,9 +82,9 @@ def build():
     with zipfile.ZipFile(unsigned, 'a') as apk:
         for f in dex_dir.glob('*.dex'):
             apk.write(f, f.name)
-    dest = ROOT / 'dist/zuozuo-diary-1.3.1.apk'
+    dest = ROOT / 'dist/zuozuo-diary-1.3.2.apk'
     sign(unsigned, dest)
-    shutil.copyfile(dest, ROOT / 'dist/左左日记-1.3.1.apk')
+    shutil.copyfile(dest, ROOT / 'dist/左左日记-1.3.2.apk')
     print('APK ready:', dest.name, dest.stat().st_size, 'bytes')
 
 

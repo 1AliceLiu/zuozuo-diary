@@ -48,7 +48,8 @@ public final class ReportPreview extends DialogFragment {
                 Models.require(snapshot.matches("report-[A-Za-z0-9-]+\\.json"),"报告文件无效");File pdf=new File(cache,snapshot.replace(".json",".pdf"));
                 if(!pdf.isFile()){
                     File source=new File(cache,snapshot);Models.require(source.length()<=Store.MAX_BYTES,"报告文件过大");JSONObject doc=new JSONObject(new String(Files.readAllBytes(source.toPath()),StandardCharsets.UTF_8));List<String> lines=new ArrayList<>();JSONArray raw=doc.getJSONArray("lines");for(int i=0;i<raw.length();i++)lines.add(raw.getString(i));
-                    List<Reports.WeightSeries> charts=new ArrayList<>();JSONArray rawCharts=doc.getJSONArray("charts");Models.require(rawCharts.length()==2,"体重图表无效");
+                    // Older cached previews contain both monthly and annual charts.
+                    List<Reports.WeightSeries> charts=new ArrayList<>();JSONArray rawCharts=doc.getJSONArray("charts");Models.require(rawCharts.length()>=1&&rawCharts.length()<=2,"体重图表无效");
                     for(int i=0;i<rawCharts.length();i++){JSONObject chart=rawCharts.getJSONObject(i);Reports.WeightSeries series=new Reports.WeightSeries(LocalDate.parse(chart.getString("start")),LocalDate.parse(chart.getString("end")));JSONArray points=chart.getJSONArray("points");for(int j=0;j<points.length();j++){JSONObject point=points.getJSONObject(j);Models.Entry e=new Models.Entry();e.at=point.getString("at");LocalDateTime.parse(e.at);String kg=point.getString("kg");Models.number(kg,true);e.details.put("体重(kg)",kg);series.entries.add(e);}charts.add(series);}
                     File temporary=File.createTempFile("report-render-",".pdf",cache);
                     try{try(OutputStream out=new FileOutputStream(temporary)){PdfExport.write(lines,out,charts);}Files.move(temporary.toPath(),pdf.toPath(),StandardCopyOption.REPLACE_EXISTING);}finally{temporary.delete();}

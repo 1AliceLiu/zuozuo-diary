@@ -6,8 +6,8 @@
 
 | 材料 | 用途 | 放在哪里 |
 | --- | --- | --- |
-| `github-upload/zuozuo-diary-v1.3.1/` 或源码上传 ZIP | README、源码、公开展示图和文档 | 仓库的 Code 页面 |
-| `github-release/v1.3.1/` 或发布附件 ZIP | 正式 APK、SHA-256 校验文件、安装说明 | 仓库的 Releases 附件 |
+| `github-upload/zuozuo-diary-v1.3.2/` 或源码上传 ZIP | README、源码、公开展示图和文档 | 仓库的 Code 页面 |
+| `github-release/v1.3.2/` 或发布附件 ZIP | 正式 APK、SHA-256 校验文件、安装说明 | 仓库的 Releases 附件 |
 
 APK 不需要放进 Git 历史。GitHub Releases 专门用于向用户提供安装文件；GitHub 自动生成的 Source code.zip 只是源码压缩包。[GitHub 官方说明](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。
 
@@ -22,10 +22,10 @@ APK 不需要放进 Git 历史。GitHub Releases 专门用于向用户提供安�
 
 对新手，直接使用网页的 **uploading an existing file / Add file → Upload files** 即可：
 
-1. 解压源码上传 ZIP，打开里面的 `zuozuo-diary-v1.3.1` 文件夹。
+1. 解压源码上传 ZIP，打开里面的 `zuozuo-diary-v1.3.2` 文件夹。
 2. 把**里面的文件和文件夹**拖入上传区，保持 `app/`、`tests/`、`docs/images/` 等目录结构。
 3. 确认 README.md 在仓库根目录，不要上传成 `github-upload/.../README.md`，也不要只上传一个 ZIP。
-4. 确认 `.gitignore` 和 `LICENSE.md` 也在根目录，然后提交，例如填写 `Prepare Zuozuo Diary v1.3.1`。
+4. 确认 `.gitignore` 和 `LICENSE.md` 也在根目录，然后提交，例如填写 `Prepare Zuozuo Diary v1.3.2`。
 5. 查看首页：四张功能图应能打开，English 链接应跳到英文说明。
 
 如果你已经习惯 Git，也可以在准备好的源码目录初始化并提交、添加 remote 后推送；不要直接对原始工作目录执行 `git add .`。
@@ -33,9 +33,9 @@ APK 不需要放进 Git 历史。GitHub Releases 专门用于向用户提供安�
 ## 第三步：发布安装包
 
 1. 打开仓库 **Releases → Create a new release**。
-2. 新建标签 `v1.3.1`，目标选择刚上传源码的默认分支。
-3. 标题填写 `左左日记 / Zuozuo Diary v1.3.1`，发布说明可复制 `github-release/v1.3.1/RELEASE_NOTES.md`。
-4. 从发布附件目录上传 `zuozuo-diary-1.3.1.apk`、`SHA256SUMS.txt` 和 `INSTALL.zh-CN.md`。
+2. 新建标签 `v1.3.2`，目标选择刚上传源码的默认分支。
+3. 标题填写 `左左日记 / Zuozuo Diary v1.3.2`，发布说明可复制 `github-release/v1.3.2/RELEASE_NOTES.md`。
+4. 从发布附件目录上传 `zuozuo-diary-1.3.2.apk`、`SHA256SUMS.txt` 和 `INSTALL.zh-CN.md`。
 5. 确认附件齐全后发布。访问 Releases/latest 并实际下载 APK，核对 SHA-256 后再分享链接。
 
 发布前，README 中的仓库、Issues、Releases 链接尚未生效，这是因为仓库和 Release 还没创建。发布后这些预设地址才会正常工作。

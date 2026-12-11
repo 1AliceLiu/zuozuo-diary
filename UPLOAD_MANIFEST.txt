@@ -5,6 +5,7 @@ CONTRIBUTING.md
 LICENSE.md
 README.en.md
 README.md
+UPLOAD_MANIFEST.txt
 app/src/main/AndroidManifest.xml
 app/src/main/java/com/zuozuo/diary/Backup.java
 app/src/main/java/com/zuozuo/diary/EntryForm.java
@@ -22,12 +23,20 @@ app/src/main/java/com/zuozuo/diary/Reports.java
 app/src/main/java/com/zuozuo/diary/Store.java
 app/src/main/java/com/zuozuo/diary/Ui.java
 app/src/main/res/drawable-nodpi/avatar_zuozuo.png
+app/src/main/res/drawable/ic_action_filter.xml
+app/src/main/res/drawable/ic_action_search.xml
 app/src/main/res/drawable/ic_launcher.xml
 app/src/main/res/drawable/ic_nav_pets.xml
 app/src/main/res/drawable/ic_nav_records.xml
 app/src/main/res/drawable/ic_nav_reports.xml
 app/src/main/res/drawable/ic_nav_today.xml
 app/src/main/res/drawable/ic_notification.xml
+app/src/main/res/drawable/ic_record_deworm.xml
+app/src/main/res/drawable/ic_record_food.xml
+app/src/main/res/drawable/ic_record_medicine.xml
+app/src/main/res/drawable/ic_record_status.xml
+app/src/main/res/drawable/ic_record_vet.xml
+app/src/main/res/drawable/ic_record_weight.xml
 app/src/main/res/values/styles.xml
 assets/README.md
 assets/zuozuo-avatar.png
@@ -51,4 +60,3 @@ tests/reports_ui.py
 tests/start_emulator.py
 tests/today_ui.py
 tests/upgrade_backup.py
-UPLOAD_MANIFEST.txt
